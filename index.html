@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,30 +11,20 @@
   <meta property="og:title" content="Oak Lodge — A Garden & Houseplant Notebook" />
   <meta property="og:description" content="Explore the gardens, house plants, photographs and seasonal care notes from Oak Lodge." />
   <meta property="og:url" content="https://greggles14.github.io/oak-lodge-garden/" />
-  <meta property="og:image" content="https://greggles14.github.io/oak-lodge-garden/images/garden-plan.jpg" />
+  <meta property="og:image" content="https://greggles14.github.io/oak-lodge-garden/images/display/garden-plan.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <title>Oak Lodge — A Garden & Houseplant Notebook</title>
-  <link rel="stylesheet" href="paper.css?v=20261109" />
+  <link rel="preload" as="font" type="font/woff2" href="vendor/gloock-5.3.1/gloock-latin-400-normal.woff2" crossorigin />
+  <link rel="stylesheet" href="paper.css?v=20261224" />
+  <link rel="stylesheet" href="notebook.css?v=20261224" />
+  <link rel="stylesheet" href="bed-detail.css?v=20261224" />
+  <link rel="stylesheet" href="care-views.css?v=20261224" />
 
-  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
-
-  <script src="data.js?v=20261109"></script>
-  <script src="plant-profile-data.js?v=20261109"></script>
-  <script src="back-garden-profile-data.js?v=20261109"></script>
-  <script src="front-garden-profile-data.js?v=20261109"></script>
-  <script src="house-plant-profile-data.js?v=20261109"></script>
-  <script src="profile-quality-data.js?v=20261109"></script>
-  <script src="seasonal-guides.js?v=20261109"></script>
-  <script src="seasonal-data.js?v=20261109"></script>
-  <script src="watering-data.js?v=20261109"></script>
-  <script src="cultivar-resolution-data.js?v=20261109"></script>
-  <script src="plant-care-data.js?v=20261109"></script>
-  <script src="journal-data.js?v=20261109"></script>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <p id="opening" hidden role="status" style="margin:18vh auto;text-align:center;font:24px var(--display)">Opening the Oak Lodge notebook…</p>
+  </div>
   <noscript>
     <main style="max-width:720px;margin:8vh auto;padding:32px;font-family:Georgia,serif;line-height:1.6;color:#2b271c;background:#f3ecda;border:1px solid #6f624a">
       <h1 style="font-weight:normal;margin-top:0">Oak Lodge — A Garden &amp; Houseplant Notebook</h1>
@@ -42,6 +32,11 @@
     </main>
   </noscript>
   <script>
+    const opening = document.getElementById("opening");
+    opening.hidden = false;
+    setTimeout(() => {
+      if (opening.isConnected) opening.textContent = "The notebook is taking longer than expected. Check your connection and reload this page.";
+    }, 12000);
     if (window.location.protocol === "file:") {
       document.getElementById("root").innerHTML = `
         <main style="max-width:720px;margin:8vh auto;padding:32px;font-family:Georgia,serif;line-height:1.6;color:#2b271c;background:#f3ecda;border:1px solid #cfc3a5">
@@ -52,18 +47,39 @@
     }
   </script>
 
-  <script type="text/babel" src="palette.js?v=20261109"></script>
-  <script type="text/babel" src="GardenPlan.jsx?v=20261109"></script>
-  <script type="text/babel" src="FrontGardenPlan.jsx?v=20261109"></script>
-  <script type="text/babel" src="HousePlan.jsx?v=20261109"></script>
-  <script type="text/babel" src="AccessibleModal.jsx?v=20261109"></script>
-  <script type="text/babel" src="BedDetail.jsx?v=20261109"></script>
-  <script type="text/babel" src="PlantCard.jsx?v=20261109"></script>
-  <script type="text/babel" src="PlantProfile.jsx?v=20261109"></script>
-  <script type="text/babel" src="GardenJournal.jsx?v=20261109"></script>
-  <script type="text/babel" src="SeasonalDiagram.jsx?v=20261109"></script>
-  <script type="text/babel" src="SeasonalCalendar.jsx?v=20261109"></script>
-  <script type="text/babel" src="WateringGuide.jsx?v=20261109"></script>
-  <script type="text/babel" src="app.jsx?v=20261109"></script>
+  <script src="vendor/react-18.3.1/react.production.min.js?v=20261224"></script>
+  <script src="vendor/react-dom-18.3.1/react-dom.production.min.js?v=20261224"></script>
+  <script src="vendor/standalone-7.29.0/babel.min.js?v=20261224"></script>
+
+  <script src="data.js?v=20261224"></script>
+  <script src="photo-display.js?v=20261224"></script>
+  <script src="plant-profile-data.js?v=20261224"></script>
+  <script src="back-garden-profile-data.js?v=20261224"></script>
+  <script src="front-garden-profile-data.js?v=20261224"></script>
+  <script src="house-plant-profile-data.js?v=20261224"></script>
+  <script src="profile-quality-data.js?v=20261224"></script>
+  <script src="seasonal-guides.js?v=20261224"></script>
+  <script src="seasonal-data.js?v=20261224"></script>
+  <script src="watering-data.js?v=20261224"></script>
+  <script src="cultivar-resolution-data.js?v=20261224"></script>
+  <script src="plant-care-data.js?v=20261224"></script>
+  <script src="journal-data.js?v=20261224"></script>
+
+  <script type="text/babel" src="palette.js?v=20261224"></script>
+  <script type="text/babel" src="Notebook.jsx?v=20261224"></script>
+  <script type="text/babel" src="PlantIndex.jsx?v=20261224"></script>
+  <script type="text/babel" src="Survey.jsx?v=20261224"></script>
+  <script type="text/babel" src="GardenPlan.jsx?v=20261224"></script>
+  <script type="text/babel" src="FrontGardenPlan.jsx?v=20261224"></script>
+  <script type="text/babel" src="HousePlan.jsx?v=20261224"></script>
+  <script type="text/babel" src="AccessibleModal.jsx?v=20261224"></script>
+  <script type="text/babel" src="BedDetail.jsx?v=20261224"></script>
+  <script type="text/babel" src="PlantCard.jsx?v=20261224"></script>
+  <script type="text/babel" src="PlantProfile.jsx?v=20261224"></script>
+  <script type="text/babel" src="GardenJournal.jsx?v=20261224"></script>
+  <script type="text/babel" src="SeasonalDiagram.jsx?v=20261224"></script>
+  <script type="text/babel" src="SeasonalCalendar.jsx?v=20261224"></script>
+  <script type="text/babel" src="WateringGuide.jsx?v=20261224"></script>
+  <script type="text/babel" src="app.jsx?v=20261224"></script>
 </body>
 </html>

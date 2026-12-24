@@ -3,62 +3,107 @@
 
 const { useState: useState_BD, useMemo: useMemo_BD, useEffect: useEffect_BD } = React;
 
-function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox, dark }) {
-  const Z = window.OAK.ZONES[zoneKey];
-  const plants = Z.plantKey ? window.OAK.PLANTS[Z.plantKey] : [];
-  // Latest month that actually has photos for THIS zone (front-garden zones
-  // only exist in jul-2026; back-garden zones resolve to earlier months).
-  const _monthKeys = Object.keys(window.OAK.PHOTOS_BY_MONTH);
-  let _latestMonth = _monthKeys[_monthKeys.length - 1];
-  for (let i = _monthKeys.length - 1; i >= 0; i--) {
-    const md = window.OAK.PHOTOS_BY_MONTH[_monthKeys[i]];
-    const currentPhotos = md && md[zoneKey];
-    const currentArchive = md && md[zoneKey + "Archive"];
-    if ((currentPhotos && currentPhotos.length > 0) || (currentArchive && currentArchive.length > 0)) {
-      _latestMonth = _monthKeys[i];
-      break;
+// Album choices survive a plant visit in this tab. The dated entries describe
+// the update in which a photo was filed, not necessarily when it was taken.
+const bedAlbumChoices = new Map();
+
+const archiveNotes = {
+  bed2: "Raspberry Profusion in its original Back Bed 2 pocket. The Abelia now occupies the blue stair pot and Echinacea Mooodz Glory has taken its border position.",
+  bed4: "The bed before the June 2026 replanting, then known as Bed 3.",
+  stone: "The Stone Bed before the rotten-crowned lavender was removed and the new alpine, succulent, grass and Hydrangea planting went in.",
+  frontBed2: "Begonia Cocktail 'Gin' before it was removed and replaced by Polemonium 'Golden Feathers'.",
+  littlepot2: "Little Pot 2 before its Pelargonium and Petunia were removed and the established Coreopsis moved into the pot.",
+  wallpot2: "The blue pot's earlier Echinacea and Coreopsis plantings. Coreopsis moved into Little Pot 2 in August. Echinacea moved into Back Bed 2 in the November update, swapping directly with Raspberry Profusion.",
+  frontBed3: "The wall bed before the fern was removed and the dogwood, Red Hot Poker and Leucothoe were planted.",
+  frontBed4: "The corner bed before it was cleared and replanted with two climbing roses, followed by later changes to the planting.",
+};
+
+function bedAlbums(zoneKey) {
+  const monthNumber = (key) => {
+    const [month, year] = key.split("-");
+    return Number(year) * 12 + window.OAK.MONTHS_SHORT.findIndex(name => name.toLowerCase() === month.slice(0, 3));
+  };
+  const albums = [];
+  const archived = new Map();
+  const byMonth = window.OAK.PHOTOS_BY_MONTH;
+  for (const key of Object.keys(byMonth).sort((a, b) => monthNumber(b) - monthNumber(a))) {
+    const entry = byMonth[key];
+    if (entry[zoneKey]?.length) {
+      albums.push({ key, label: entry.label, photos: entry[zoneKey] });
+    }
+    // Some later updates carry older archive photos forward. Show each once,
+    // keeping the full caption and using a period specific to the change.
+    const period = ({
+      "bed4/june-2026": "Before the June 2026 replanting",
+      "stone/jul-2026": "Before the late-July 2026 replant",
+      "frontBed2/jul-2026": "Before the late-July 2026 change",
+      "frontBed2/aug-2026": "Before the late-July 2026 change",
+      "frontBed3/jul-2026": "Before the July 2026 update",
+      "frontBed4/jul-2026": "Before the July replanting",
+      "frontBed4/aug-2026": "Archived in August 2026",
+      "frontBed5/aug-2026": "Archived in August 2026",
+      "littlepot2/aug-2026": "Before the 2 August 2026 change",
+      "wallpot2/aug-2026": "Before the August 2026 change",
+      "littlepot1/sep-2026": "Before the September 2026 change",
+      "wallpot1/sep-2026": "Before the September 2026 change",
+      "bed2/nov-2026": "Before the swap reported in November 2026",
+      "wallpot2/nov-2026": "Before the swap reported in November 2026",
+    })[zoneKey + "/" + key] || `Archived in ${entry.label}`;
+    for (const photo of entry[zoneKey + "Archive"] || []) {
+      archived.set(photo.src, { ...photo, album: period });
     }
   }
-  const _latestMonthData = window.OAK.PHOTOS_BY_MONTH[_latestMonth] || {};
-  const photos = (_latestMonthData[zoneKey] || []);
-  // Archive photos — stored under `{zoneKey}Archive` in the latest month data
-  const archivePhotos = (_latestMonthData[zoneKey + "Archive"] || []);
-  const archiveLabels = {
-    bed2: {
-      period: "Before the November 2026 swap",
-      note: "Raspberry Profusion in its original Back Bed 2 pocket. The Abelia now occupies the blue stair pot and Echinacea Mooodz Glory has taken its border position.",
-    },
-    stone: {
-      period: "Before the late-July 2026 replant",
-      note: "The Stone Bed before the rotten-crowned lavender was removed and the new alpine, succulent, grass and Hydrangea planting went in — kept here for the record.",
-    },
-    frontBed2: {
-      period: "Before the late-July 2026 change",
-      note: "Begonia Cocktail 'Gin' before it was removed and replaced by Polemonium 'Golden Feathers' — kept here for the record.",
-    },
-    littlepot2: {
-      period: "Before the 2 August 2026 change",
-      note: "Little Pot 2 before its Pelargonium and Petunia were removed and the established Coreopsis moved into the pot — kept here for the record.",
-    },
-    wallpot2: {
-      period: "Before the November 2026 swap",
-      note: "The blue pot's earlier Echinacea and Coreopsis plantings. Coreopsis moved into Little Pot 2 in August; Echinacea moved into Back Bed 2 in the November update, swapping directly with Raspberry Profusion.",
-    },
-    frontBed3: {
-      period: "Before the July 2026 update",
-      note: "The wall bed before the fern was removed and the dogwood, Red Hot Poker and Leucothoe were planted — kept here for the record.",
-    },
-    frontBed4: {
-      period: "Before July 2026",
-      note: "The corner bed before it was cleared and replanted with the two climbing roses — kept here for the record.",
-    },
-  };
-  const archiveLabel = archiveLabels[zoneKey] || {
-    period: "Pre-June 2026",
-    note: "The bed before the June 2026 replanting — kept here for the record.",
-  };
-  const archivePeriod = archiveLabel.period;
-  const archiveNote = archiveLabel.note;
+  if (archived.size) albums.push({ key: "archive", label: "As it was", note: archiveNotes[zoneKey], photos: [...archived.values()] });
+  return availableAlbums(albums);
+}
+
+function BedPhotos({ albums, selected, onSelect, onOpenLightbox }) {
+  const archive = selected.key === "archive";
+  const { label, photos } = selected;
+  return (
+    <section className="bed-photos" aria-labelledby="bed-photos">
+      <h2 id="bed-photos" className="t-display" tabIndex="-1">Photographs</h2>
+      {albums.length > 1 && (
+        <div className="bed-months" role="group" aria-label="Photo albums, newest first">
+          {albums.map(album => (
+            <button key={album.key} aria-pressed={selected === album} onClick={() => onSelect(album.key)}>
+              {album.label.replace(/ update$/, "")} <small>({album.photos.length})</small>
+            </button>
+          ))}
+        </div>
+      )}
+      <h3 className="t-stamp" aria-live="polite" aria-atomic="true">
+        {archive ? label : `Filed in ${label}`} · {photos.length} {photos.length === 1 ? "photograph" : "photographs"}
+      </h3>
+      {selected.note && <p>{selected.note}</p>}
+      <div className="photo-scatter">
+        {photos.map((ph) => (
+          <figure key={ph.src} className={"polaroid" + (archive ? " polaroid--archive" : "")}>
+            <span className="tape" aria-hidden="true" />
+            <div className="frame">
+              <PhotoOrFallback src={ph.src} caption={ph.caption}
+                onClick={() => onOpenLightbox({ ...ph, gallery: photos, album: label })} />
+            </div>
+            <figcaption className="caption">
+              {archive && <span className="t-mono">{ph.album}</span>}
+              {ph.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox }) {
+  const Z = window.OAK.ZONES[zoneKey];
+  const plants = Z.plantKey ? window.OAK.PLANTS[Z.plantKey] : [];
+  const albums = useMemo_BD(() => bedAlbums(zoneKey), [zoneKey]);
+  const latest = albums[0];
+  const cover = latest?.photos[0];
+  const photoCount = useMemo_BD(() => new Set(albums.flatMap(album => album.photos.map(ph => ph.src))).size, [albums]);
+  const [albumKey, setAlbumKey] = useState_BD(() => bedAlbumChoices.get(zoneKey));
+  const [enlarged, setEnlarged] = useState_BD(false);
   const map = window.OAK.BED_PLANT_MAPS[zoneKey] || [];
   const nestedZones = window.OAK.NESTED_ZONE_MAPS?.[zoneKey] || [];
   const irrigationMap = (window.OAK.IRRIGATION_MAPS || window.OAK.FRONT_IRRIGATION_MAPS)?.[zoneKey] || null;
@@ -73,18 +118,19 @@ function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox, d
   const [hoverPlant, setHoverPlant] = useState_BD(null);
   const explicitMapNumbering = map.some((marker) => marker.mapNo !== undefined);
 
-  // Warm the small card images as soon as a bed opens. This keeps plant cards
-  // instant on touch devices, where there is no hover event to preload from.
-  useEffect_BD(() => {
-    plants.forEach((plant) => {
-      const journal = (window.OAK.PLANT_PHOTOS_BY_ID || {})[plant.id] || [];
-      const journalPhoto = journal[0] && journal[0].photos && journal[0].photos[0];
-      const src = journalPhoto ? journalPhoto.src : (plant.photos || [])[0];
-      if (!src) return;
-      const image = new Image();
-      image.src = window.OAK.thumbnailFor(src);
-    });
-  }, [zoneKey]);
+  // Where another canopy covers a pin centre, offer both choices without
+  // moving either marker or manufacturing a more exact planting position.
+  const overlaps = new Set();
+  map.forEach((marker, index) => {
+    if (marker.pending) return;
+    for (const later of map.slice(index + 1)) {
+      if (later.pending) continue;
+      if (Math.hypot(marker.x - later.x, marker.y - later.y) < markerRadius(later, irrigationMap)) {
+        overlaps.add(marker);
+        overlaps.add(later);
+      }
+    }
+  });
 
   const mapMarkersForPlant = (plant) => map.filter((marker) =>
     marker.plantId ? marker.plantId === plant.id : marker.name === plant.name
@@ -108,81 +154,110 @@ function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox, d
     return groups;
   }, []);
 
+  const pinlessBasket = isBasketCollection || zoneKey === "basket3";
+  const selected = albums.find(album => album.key === albumKey) || latest;
+  const unplaced = pinlessBasket ? 0 : orderedPlants.filter(({ markers }) => !markers.length).length;
+  const jump = (id) => {
+    const heading = document.getElementById(id);
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+  };
+
   return (
-    <div className="bed-detail page-turn">
-      {/* Back link, top left */}
+    <div className="bed-detail fade-in">
       <div className="bed-back-row">
         <button className="inkbtn" onClick={onBack}>
-          <span className="arr">←</span>
+          <span className="arr" aria-hidden="true">←</span>
           <span>back to the garden</span>
         </button>
-        <div className="t-stamp">Folio · {Z.title}</div>
+        <span className="t-stamp">{zoneKey.startsWith("front") ? "Front" : "Back"} garden · b. h.</span>
       </div>
 
-      {/* Title block */}
-      <div className="bed-head">
+      <header className="bed-head">
         <div className="bed-head-text">
-          <div className="t-stamp" style={{ color: "var(--accent)" }}>{Z.badge}</div>
-          <h1 className="t-display" style={{ fontSize: "min(7vw, 64px)", margin: "8px 0 4px", lineHeight: 1.02 }}>
-            {Z.title}
-          </h1>
-          <div className="t-hand" style={{ fontSize: 22, color: "var(--pencil)" }}>
-            {Z.where} &nbsp;·&nbsp; {Z.dims}
-          </div>
-          <p className="bed-desc" style={{ marginTop: 18, fontSize: 19, lineHeight: 1.55, maxWidth: 520 }}>
-            {Z.desc}
-          </p>
+          <div className="t-stamp">{Z.badge}</div>
+          <h1 className="t-display" id="bed-title" tabIndex="-1">{Z.title}</h1>
+          <div className="bed-where t-hand">{Z.where} · {Z.dims}</div>
+          <p className="bed-desc">{Z.desc}</p>
         </div>
+        {latest && (
+          <figure className="bed-cover polaroid">
+            <span className="tape" aria-hidden="true" />
+            <div className="frame">
+              <PhotoOrFallback src={cover.src} caption={cover.caption}
+                onClick={() => onOpenLightbox({ ...cover, gallery: latest.photos, album: latest.label })} />
+            </div>
+            <figcaption className="caption">{latest.label}</figcaption>
+          </figure>
+        )}
+      </header>
 
-        {/* Specimen-stamp panel */}
-        <div className="bed-stamp-panel">
-          <div className="stamp">Specimen No. {String(zoneKey).toUpperCase().padStart(6, "0")}</div>
-          <div className="t-mono" style={{ marginTop: 14 }}>
-            recorded · {(_latestMonthData.label || _latestMonth).toLowerCase()}<br />
-            site · oak lodge, bromsgrove<br />
-            recorder · b. h.
-          </div>
-        </div>
+      <div className="bed-jumps" role="group" aria-label="Jump to a section">
+        {hasMapContent && <button onClick={() => jump("bed-map")}>Map</button>}
+        {linkedContainers.length > 0 && (
+          <button onClick={() => jump("bed-containers")}>
+            {linkedContainers.length} {linkedContainers.length === 1 ? "container" : "containers"}
+          </button>
+        )}
+        {plants.length > 0 && (
+          <button onClick={() => jump("bed-plants")}>
+            {plants.length} {plants.length === 1 ? "plant record" : "plant records"}
+          </button>
+        )}
+        {latest && <button onClick={() => jump("bed-photos")}>{photoCount} {photoCount === 1 ? "photo" : "photos"}</button>}
       </div>
 
-      <div className="rule" style={{ margin: "20px 0 24px" }} />
-
-      {/* Map + plant list. Parent folios can also contain linked child pots. */}
-      {hasMapContent && <div className={"bed-grid" + (hasIrrigationMap ? " bed-grid--irrigation-map" : "") + (plants.length === 0 && linkedContainers.length === 0 ? " bed-grid--map-only" : "")}>
-        <div className="bed-map-col">
-          <div className="t-stamp" style={{ marginBottom: 10 }}>
-            {hasIrrigationMap
-              ? "Plant & watering map · top-down"
-              : isBasketCollection
-                ? "Basket collection · two containers"
-              : plants.length > 0
-                ? "Plant map · top-down"
-                : "Area map · top-down"}
+      {hasMapContent && <div className="bed-grid">
+        <section className="bed-map-col" aria-labelledby="bed-map">
+          <div className="bed-map-toolbar">
+            <h2 id="bed-map" className="t-stamp" tabIndex="-1">
+              {hasIrrigationMap ? "Plant & watering map" : pinlessBasket ? "Basket layout" : plants.length ? "Plant map" : "Area map"}
+            </h2>
+            <button className="bed-zoom t-mono" onClick={() => setEnlarged(!enlarged)} aria-controls="bed-map-scroll">
+              {enlarged ? "− Fit map" : "+ Enlarge"}
+            </button>
           </div>
           <div className="bed-map-frame">
-            <PlantMap
-              map={map}
-              zone={Z}
-              hoverPlant={hoverPlant}
-              setHoverPlant={setHoverPlant}
-              onOpenZone={onOpenZone}
-              onOpenPlant={onOpenPlant}
-              nestedZones={nestedZones}
-            />
-            {hasIrrigationMap && <IrrigationLegend />}
-            <div className="t-hand" style={{ marginTop: 10, color: "var(--pencil)", fontSize: 18 }}>
-              {isBasketCollection
-                ? "two matching planted baskets shown as one collection"
-                : plants.length > 0 ? "tap a circle to open its card →" : "tap a pot to open its folio →"}
+            <div className="bed-map-scroll" id="bed-map-scroll" data-enlarged={enlarged} tabIndex={enlarged ? 0 : undefined}
+              role="group" aria-label={enlarged ? "Enlarged map. Scroll to explore." : "Top-down map"}>
+              <PlantMap
+                map={map}
+                zone={Z}
+                hoverPlant={hoverPlant}
+                setHoverPlant={setHoverPlant}
+                onOpenZone={onOpenZone}
+                onOpenPlant={onOpenPlant}
+                nestedZones={nestedZones}
+              />
             </div>
+            {hasIrrigationMap && <IrrigationLegend />}
+            {overlaps.size > 0 && (
+              <div className="bed-overlap">
+                <span className="t-stamp">Overlapping markers</span>
+                {[...overlaps].map(marker => (
+                  <button key={marker.mapNo ?? marker.name}
+                    onFocus={() => setHoverPlant(marker.name)} onBlur={() => setHoverPlant(null)}
+                    onMouseEnter={() => setHoverPlant(marker.name)} onMouseLeave={() => setHoverPlant(null)}
+                    onClick={() => onOpenPlant({ zoneKey, plantId: marker.plantId, plantName: marker.name })}>
+                    {marker.mapNo ?? plants.findIndex(p => p.name === marker.name) + 1} · {marker.name} →
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="bed-map-hint t-hand">
+              {hoverPlant || (pinlessBasket
+                ? "Basket positions only. Choose a plant from the list."
+                : enlarged ? "Scroll across the enlarged map to explore."
+                : plants.length ? "Choose a marker or a plant in the list." : "Choose a container to see inside.")}
+            </p>
           </div>
-        </div>
+        </section>
 
         {(plants.length > 0 || linkedContainers.length > 0) && <div className="bed-plants-col">
           {linkedContainers.length > 0 && <div className="container-list-section">
-            <div className="t-stamp" style={{ marginBottom: 10 }}>
-              Pots & containers · {linkedContainers.length} {linkedContainers.length === 1 ? "record" : "records"}
-            </div>
+            <h2 className="t-stamp" id="bed-containers" tabIndex="-1">
+              Pots & containers · {linkedContainers.length}
+            </h2>
             <ul className="container-list">
               {linkedContainers.map((container) => {
                 const childZone = window.OAK.ZONES[container.zoneKey];
@@ -203,13 +278,18 @@ function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox, d
           </div>}
 
           {plants.length > 0 && <>
-          <div className="t-stamp" style={{ marginBottom: 10 }}>
-            {isBasketCollection
-              ? `Basket collection · 2 baskets · ${plants.length} shared plant records`
+          <h2 id="bed-plants" className="t-stamp" tabIndex="-1">
+            {pinlessBasket
+              ? isBasketCollection ? `2 baskets · ${plants.length} shared records` : `1 basket · ${plants.length} records`
               : explicitMapNumbering
-              ? `Plants · ${plants.length} records · ${map.length} mapped positions`
+              ? `${plants.length} plant records · ${map.length} mapped positions`
               : `Plants · ${plants.length} recorded`}
-          </div>
+          </h2>
+          {unplaced > 0 && (
+            <p className="bed-unplaced">
+              {unplaced} {unplaced === 1 ? "record has" : "records have"} a written position but no map marker.
+            </p>
+          )}
           <ul className="plant-list">
             {plantGroups.map((group) => (
               <React.Fragment key={group.label || "plants"}>
@@ -222,13 +302,14 @@ function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox, d
                   const isHover = hoverPlant === p.name;
                   const mapLabels = markers.map((marker) => marker.mapNo).filter((value) => value !== undefined);
                   const formattedMapLabels = mapLabels.map((value) => typeof value === "number" ? String(value).padStart(2, "0") : String(value));
-                  const plantNumberLabel = isBasketCollection
+                  const plantNumberLabel = pinlessBasket
                     ? null
                     : explicitMapNumbering
                     ? (formattedMapLabels.length
                       ? (formattedMapLabels.every((value) => /^\d+$/.test(value)) ? `№ ${formattedMapLabels.join(" & ")}` : formattedMapLabels.join(" & "))
-                      : "location pending")
+                      : "No map marker")
                     : `№ ${String(i + 1).padStart(2, "0")}`;
+                  const latestPhoto = plantPortrait(p);
                   return (
                     <li key={p.id}>
                       <button
@@ -239,16 +320,24 @@ function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox, d
                         onBlur={() => setHoverPlant(null)}
                         onClick={() => onOpenPlant({ zoneKey, plantId: p.id })}
                       >
-                        <div className="plant-name-block">
-                          <div className="t-display plant-name" style={{ fontSize: 26, lineHeight: 1.1 }}>
+                        {latestPhoto && (
+                          <img className="bed-plant-photo" alt="" src={window.OAK.thumbnailFor(latestPhoto)}
+                            loading="lazy" decoding="async"
+                            onError={event => {
+                              const img = event.currentTarget;
+                              const full = window.OAK.displayFor(latestPhoto);
+                              if (img.getAttribute("src") !== full) img.src = full;
+                              else img.hidden = true;
+                            }} />
+                        )}
+                        <span className="plant-name-block">
+                          <span className="t-display plant-name">
                             {plantNumberLabel && <span className="plant-title-no">{plantNumberLabel} · </span>}{p.name}
-                          </div>
-                          <div className="t-latin" style={{ fontSize: 17 }}>
-                            {p.latin}
-                          </div>
-                        </div>
-                        <div className="plant-pos t-mono">{p.position}</div>
-                        <div className="plant-arrow">→</div>
+                          </span>
+                          <span className="t-latin">{p.latin}</span>
+                          <span className="plant-pos">{p.position}</span>
+                        </span>
+                        <span className="plant-arrow" aria-hidden="true">→</span>
                       </button>
                     </li>
                   );
@@ -260,212 +349,20 @@ function BedDetail({ zoneKey, onBack, onOpenZone, onOpenPlant, onOpenLightbox, d
         </div>}
       </div>}
 
-      {/* Photo gallery */}
-      <div style={{ marginTop: 36 }}>
-        <div className="row" style={{ alignItems: "baseline", gap: 14 }}>
-          <div className="t-display" style={{ fontSize: 32 }}>Photographs</div>
-          <div className="t-stamp">{_latestMonthData.label || _latestMonth} · {photos.length} {photos.length === 1 ? "exposure" : "exposures"}</div>
-        </div>
-        <div className="rule" style={{ margin: "10px 0 20px" }} />
+      {selected && <BedPhotos
+        albums={albums}
+        selected={selected}
+        onSelect={key => { bedAlbumChoices.set(zoneKey, key); setAlbumKey(key); }}
+        onOpenLightbox={onOpenLightbox}
+      />}
 
-        {photos.length === 0 ? (
-          <p className="t-hand" style={{ fontSize: 22, color: "var(--pencil)" }}>
-            no photographs taken here this month.
-          </p>
-        ) : (
-          <div className="photo-scatter">
-            {photos.map((ph, i) => {
-              const tilt = ((i % 5) - 2) * 1.4;
-              return (
-                <div key={ph.src} className="polaroid" style={{ transform: `rotate(${tilt}deg)` }}>
-                  <span className="tape" style={{ top: -10, left: "50%", transform: "translateX(-50%) rotate(-2deg)" }} />
-                  <div className="frame" style={{ width: 240, height: 320 }}>
-                    <PhotoOrFallback src={ph.src} caption={ph.caption} onClick={() => onOpenLightbox(ph)} />
-                  </div>
-                  <div className="caption">{ph.caption}</div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Archive / before photos — shown when a bed has been replanted */}
-      {archivePhotos.length > 0 && (
-        <div style={{ marginTop: 48 }}>
-          <div className="row" style={{ alignItems: "baseline", gap: 14 }}>
-            <div className="t-display" style={{ fontSize: 28 }}>As it was</div>
-            <div className="t-stamp">{archivePeriod} · {archivePhotos.length} {archivePhotos.length === 1 ? "exposure" : "exposures"}</div>
-          </div>
-          <p className="t-hand" style={{ fontSize: 18, color: "var(--pencil)", margin: "6px 0 16px" }}>
-            {archiveNote}
-          </p>
-          <div className="rule" style={{ margin: "0 0 20px" }} />
-          <div className="photo-scatter">
-            {archivePhotos.map((ph, i) => {
-              const tilt = ((i % 5) - 2) * 1.2;
-              return (
-                <div key={ph.src} className="polaroid polaroid--archive" style={{ transform: `rotate(${tilt}deg)` }}>
-                  <span className="tape" style={{ top: -10, left: "50%", transform: "translateX(-50%) rotate(-2deg)" }} />
-                  <div className="frame" style={{ width: 200, height: 270 }}>
-                    <PhotoOrFallback src={ph.src} caption={ph.caption} onClick={() => onOpenLightbox(ph)} />
-                  </div>
-                  <div className="caption">{ph.caption}</div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Footer */}
-      <div style={{ marginTop: 56, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <footer className="bed-back-row">
         <button className="inkbtn" onClick={onBack}>
-          <span className="arr">←</span>
+          <span className="arr" aria-hidden="true">←</span>
           <span>back to the garden</span>
         </button>
-        <div className="t-mono">end of folio</div>
-      </div>
-
-      <style>{`
-        .bed-detail { padding: 24px clamp(20px, 4vw, 56px) 64px; }
-        .bed-back-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .bed-head { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; }
-        .bed-head-text { min-width: 0; }
-        .bed-stamp-panel {
-          padding: 16px 18px;
-          border: 1px dashed var(--hairline);
-          background: color-mix(in oklab, var(--paper) 92%, var(--paper-deep) 8%);
-          min-width: 220px;
-        }
-
-        .bed-grid {
-          display: grid;
-          grid-template-columns: minmax(280px, 0.85fr) 1.15fr;
-          gap: 36px;
-          align-items: start;
-        }
-        .bed-grid--irrigation-map {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 34px;
-        }
-        .bed-grid--irrigation-map .bed-map-col,
-        .bed-grid--irrigation-map .bed-plants-col {
-          width: 100%;
-        }
-        .bed-grid--map-only {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        @media (max-width: 880px) {
-          .bed-head { grid-template-columns: 1fr; }
-          .bed-grid { grid-template-columns: 1fr; }
-        }
-
-        .bed-map-frame {
-          padding: 12px;
-          background: color-mix(in oklab, var(--paper) 94%, var(--paper-deep) 6%);
-          border: 1px solid var(--hairline);
-          box-shadow: 0 6px 18px -10px rgba(0,0,0,0.3);
-        }
-
-        .plant-list { list-style: none; margin: 0; padding: 0; }
-        .container-list-section { margin-bottom: 28px; }
-        .container-list { list-style: none; margin: 0; padding: 0; }
-        .container-row {
-          width: 100%; display: grid; grid-template-columns: 42px 1fr 24px;
-          align-items: center; gap: 12px; padding: 12px 6px;
-          border: 0; border-bottom: 1px dotted var(--hairline); cursor: pointer;
-          background: transparent; color: inherit; text-align: left; font: inherit;
-          transition: background 140ms ease;
-        }
-        .container-row:hover, .container-row:focus-visible { background: color-mix(in oklab, var(--ink) 5%, transparent); }
-        .container-row:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-        .container-marker {
-          display: inline-grid; place-items: center; width: 32px; height: 32px;
-          border: 1px dashed var(--pencil); border-radius: 50%; color: var(--accent);
-        }
-        .container-name-block { min-width: 0; display: grid; gap: 2px; }
-        .container-name { font-size: 23px; line-height: 1.05; }
-        .container-meta { color: var(--pencil); opacity: 0.8; }
-        .container-row:hover .plant-arrow { color: var(--accent); transform: translateX(4px); }
-        .plant-group-label {
-          margin: 22px 0 4px;
-          padding: 0 10px 6px;
-          border-bottom: 1px dashed var(--hairline);
-          color: var(--accent);
-        }
-        .plant-group-label:first-child { margin-top: 0; }
-        .plant-row {
-          width: 100%;
-          display: grid;
-          grid-template-columns: 1fr auto 24px;
-          align-items: center;
-          gap: 14px;
-          padding: 14px 6px;
-          border-bottom: 1px dotted var(--hairline);
-          cursor: pointer;
-          transition: background 140ms ease;
-          background: transparent;
-          color: inherit;
-          border: 0;
-          border-bottom: 1px dotted var(--hairline);
-          text-align: left;
-          font: inherit;
-        }
-        .plant-row:hover, .plant-row.is-hover, .plant-row:focus-visible {
-          background: color-mix(in oklab, var(--ink) 5%, transparent);
-        }
-        .plant-row:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-        .plant-title-no { font-family: var(--type); font-size: 0.48em; color: var(--pencil); letter-spacing: 0.08em; vertical-align: 0.25em; }
-        .plant-pos { max-width: 220px; text-align: right; opacity: 0.7; }
-        .plant-arrow { font-family: var(--serif); font-size: 22px; color: var(--pencil); transition: transform 180ms ease; }
-        .plant-row:hover .plant-arrow { color: var(--accent); transform: translateX(4px); }
-        @media (max-width: 600px) {
-          .plant-row { grid-template-columns: 1fr 18px; }
-          .plant-pos { display: none; }
-        }
-
-        .irrigation-key {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px 14px;
-          align-items: center;
-          margin-top: 10px;
-          padding-top: 9px;
-          border-top: 1px dotted var(--hairline);
-        }
-        .irrigation-key-item { display: inline-flex; align-items: center; gap: 6px; }
-        .irrigation-key-line { display: inline-block; width: 25px; height: 0; }
-        .irrigation-key-main { border-top: 4px solid var(--irrigation-main); }
-        .irrigation-key-dropper { border-top: 2px solid var(--irrigation-dropper); }
-        .irrigation-key-sprinkler { border-top: 2px dashed var(--irrigation-sprinkler); }
-        .irrigation-key-none { border-top: 2px dotted var(--pencil); }
-
-        .photo-scatter {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 28px 26px;
-          padding: 12px 0;
-        }
-        .polaroid--archive {
-          opacity: 0.82;
-          filter: sepia(20%);
-        }
-        .polaroid--archive:hover {
-          opacity: 1;
-          filter: none;
-        }
-        .photo-open-btn {
-          display: block;
-          width: 100%;
-          height: 100%;
-          padding: 0;
-          border: 0;
-          background: transparent;
-          cursor: zoom-in;
-        }
-        .photo-open-btn:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; }
-      `}</style>
+        <button className="inkbtn" onClick={() => jump("bed-title")}>back to top ↑</button>
+      </footer>
     </div>
   );
 }
@@ -519,17 +416,20 @@ function irrigationLeadPath(pipe, marker, radius, sequence) {
 }
 
 // ── Plant map (hand-drawn canopy circles + optional irrigation) ──────
+function markerRadius(marker, irrigation) {
+  return Math.min(marker.r * (irrigation?.circleScale || 1), 22);
+}
+
 function PlantMap({ map, zone, hoverPlant, setHoverPlant, onOpenZone, onOpenPlant, nestedZones = [] }) {
   const W = 100;
   const irrigation = (window.OAK.IRRIGATION_MAPS || window.OAK.FRONT_IRRIGATION_MAPS || {})[zone.id] || null;
   const H = irrigation?.mapHeight || 100;
-  const circleScale = irrigation?.circleScale || 1;
   const plantRecords = zone.plantKey ? (window.OAK.PLANTS[zone.plantKey] || []) : [];
   const plantNumbers = new Map(plantRecords.map((plant, index) => [plant.name, index + 1]));
   const sharedApplications = irrigation?.sharedApplications || [];
   const extraMarkers = [...(irrigation?.extras || []), ...nestedZones];
   const sharedMapNos = new Set(sharedApplications.flatMap((shared) => shared.mapNos || []));
-  const radiusFor = (marker) => Math.min(marker.r * circleScale, 22);
+  const radiusFor = marker => markerRadius(marker, irrigation);
   const applicationBadgeRadius = irrigation?.applicationBadgeRadius || 3.1;
   const applicationBadgeFontSize = irrigation?.applicationBadgeFontSize || 2.6;
   const applicationFor = (marker) => irrigation?.applicationsByMapNo?.[marker.mapNo] || irrigation?.applicationsById?.[marker.plantId] || irrigation?.applications?.[marker.name] || null;
@@ -681,7 +581,7 @@ function PlantMap({ map, zone, hoverPlant, setHoverPlant, onOpenZone, onOpenPlan
         return (
           <g
             key={m.name + i}
-            className="plant-pin"
+            className={"plant-pin" + (isPending ? " is-pending" : "")}
             role={isPending ? undefined : "button"}
             tabIndex={isPending ? undefined : "0"}
             aria-label={isPending ? `${m.name}; not yet interactive` : `Open plant ${plantNumber}, ${m.name}`}
@@ -725,7 +625,6 @@ function PlantMap({ map, zone, hoverPlant, setHoverPlant, onOpenZone, onOpenPlan
                 fillOpacity="0.52"
               />
             </g>
-            <text x={m.x} y={m.y + 1.2} textAnchor="middle" fontFamily="var(--type)" fontSize="3.4" fill="var(--ink)" style={{ pointerEvents: "none" }}>{plantNumber}</text>
             {application && !usesSharedApplication && (
               <g style={{ pointerEvents: "none" }}>
                 <circle
@@ -745,18 +644,6 @@ function PlantMap({ map, zone, hoverPlant, setHoverPlant, onOpenZone, onOpenPlan
                   fill="var(--ink)"
                 >{application === "dropper" ? "D" : application === "sprinkler" ? "S" : "–"}</text>
               </g>
-            )}
-            {hoverPlant === m.name && (
-              <text
-                x={m.x}
-                y={m.y - radius - 2}
-                textAnchor="middle"
-                fontFamily="var(--hand)"
-                fontSize="4.2"
-                fill="var(--ink)"
-              >
-                {m.name}
-              </text>
             )}
           </g>
         );
@@ -785,14 +672,105 @@ function PlantMap({ map, zone, hoverPlant, setHoverPlant, onOpenZone, onOpenPlan
           )}
         </g>
       ))}
+      {map.filter(marker => marker.name === hoverPlant).map(marker => (
+        <g key={marker.mapNo ?? marker.name} pointerEvents="none" aria-hidden="true">
+          <circle cx={marker.x} cy={marker.y} r={radiusFor(marker) + .7}
+            fill="none" stroke="var(--paper)" strokeWidth="2" />
+          <circle cx={marker.x} cy={marker.y} r={radiusFor(marker) + .7}
+            fill="none" stroke="var(--ink)" strokeWidth=".8" />
+        </g>
+      ))}
+      {/* Labels sit above the canopies. Only the printed numbers are offset
+          when two centres coincide. The source geometry stays unchanged. */}
+      {map.map((marker, index) => {
+        const neighbour = map.findIndex(other => other !== marker && Math.hypot(marker.x - other.x, marker.y - other.y) < 3.5);
+        const offset = neighbour < 0 ? 0 : (index < neighbour ? -2.6 : 2.6);
+        const clickableLabel = offset !== 0 && !marker.pending;
+        return (
+          <text key={index} x={marker.x + offset} y={marker.y + 1.2}
+            textAnchor="middle" fontFamily="var(--ui)" fontSize="3.4" fontWeight="600" fill="var(--ink)"
+            stroke="var(--paper)" strokeWidth=".4" paintOrder="stroke" aria-hidden="true"
+            style={{ pointerEvents: clickableLabel ? "all" : "none", cursor: "pointer" }}
+            onMouseEnter={clickableLabel ? () => setHoverPlant(marker.name) : undefined}
+            onMouseLeave={clickableLabel ? () => setHoverPlant(null) : undefined}
+            onClick={clickableLabel ? () => onOpenPlant({ zoneKey: zone.id, plantId: marker.plantId, plantName: marker.name }) : undefined}>
+            {marker.mapNo ?? plantNumbers.get(marker.name) ?? index + 1}
+          </text>
+        );
+      })}
     </svg>
   );
 }
 
+// Shared by bed albums, filtered journal collages and plant profiles. A single
+// photograph without a gallery remains valid. AccessibleModal owns Escape,
+// focus trapping and restoring focus to the thumbnail.
+function PhotoLightbox({ photo, onClose }) {
+  const closeRef = React.useRef(null);
+  const swipe = React.useRef(null);
+  const start = photo.gallery?.findIndex(item => item.src === photo.src) ?? -1;
+  const gallery = start < 0 ? [photo] : photo.gallery;
+  const [index, setIndex] = useState_BD(Math.max(0, start));
+  const current = gallery[index];
+  const count = gallery.length;
+  const move = (step) => setIndex(i => (i + step + count) % count);
+
+  const handleKey = event => {
+    if (count < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+    switch (event.key) {
+      case "ArrowLeft": move(-1); break;
+      case "ArrowRight": move(1); break;
+      case "Home": setIndex(0); break;
+      case "End": setIndex(count - 1); break;
+      default: return;
+    }
+    event.preventDefault();
+  };
+  const endSwipe = event => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || count < 2 || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+  };
+
+  return (
+    <AccessibleModal className="lightbox oak-lightbox" panelClassName="lightbox-panel" onClose={onClose}
+      ariaLabel="Garden photographs" initialFocusRef={closeRef} backgroundId="app-content" zIndex={1000}>
+      <div className="album-viewer" onKeyDown={handleKey}>
+        <div className="album-tools">
+          <span className="t-mono">{current.album || photo.album || "Oak Lodge"}</span>
+          <button ref={closeRef} onClick={onClose} aria-label="Close photograph">Close ×</button>
+        </div>
+        <div className="album-image"
+          onTouchStart={event => { swipe.current = event.touches.length === 1 ? event.touches[0] : null; }}
+          onTouchCancel={() => { swipe.current = null; }}
+          onTouchEnd={endSwipe}>
+          <PhotoOrFallback key={current.src} src={current.src} caption={current.caption} interactive={false} />
+        </div>
+        <div className="album-navigation">
+          {count > 1 && <button onClick={() => move(-1)} aria-label="Previous photograph">←</button>}
+          <div className="album-caption" aria-live="polite" aria-atomic="true">
+            {count > 1 && <span className="t-mono">{index + 1} of {count}</span>}
+            <span className="t-hand">{current.caption}</span>
+          </div>
+          {count > 1 && <button onClick={() => move(1)} aria-label="Next photograph">→</button>}
+        </div>
+      </div>
+    </AccessibleModal>
+  );
+}
+window.PhotoLightbox = PhotoLightbox;
+
 // ── Photo or fallback ─────────────────────────────────────────────────
 function PhotoOrFallback({ src, caption, onClick, interactive = true }) {
   const [errored, setErrored] = useState_BD(false);
-  const displaySrc = interactive ? window.OAK.thumbnailFor(src) : src;
+  const full = window.OAK.displayFor(src);
+  const thumbnail = window.OAK.thumbnailFor(src);
+  const displaySrc = interactive ? thumbnail : full;
+  const fallback = interactive ? full : thumbnail;
   const [resolvedSrc, setResolvedSrc] = useState_BD(displaySrc);
 
   useEffect_BD(() => {
@@ -801,34 +779,27 @@ function PhotoOrFallback({ src, caption, onClick, interactive = true }) {
   }, [displaySrc]);
 
   const handleError = () => {
-    if (resolvedSrc !== src) {
-      setResolvedSrc(src);
+    if (resolvedSrc !== fallback) {
+      setResolvedSrc(fallback);
     } else {
       setErrored(true);
     }
   };
   const content = errored || !src ? (
     <div className="imgfallback" style={{ width: "100%", height: "100%" }}>
-      <span>{caption || "photo"}</span>
+      <span>Photo unavailable · {caption || "Oak Lodge"}</span>
     </div>
   ) : (
     <img
       src={resolvedSrc}
       alt={caption}
-      loading="lazy"
+      loading={interactive ? "lazy" : "eager"}
       decoding="async"
       fetchPriority={interactive ? "auto" : "high"}
       onError={handleError}
     />
   );
-  if (!interactive) return content;
-  if (errored || !src) {
-    return (
-      <button className="photo-open-btn" onClick={onClick} aria-label={`Open ${caption || "photo"}`}>
-        {content}
-      </button>
-    );
-  }
+  if (!interactive || errored || !src) return content;
   return (
     <button className="photo-open-btn" onClick={onClick} aria-label={`Enlarge ${caption || "photo"}`}>
       {content}

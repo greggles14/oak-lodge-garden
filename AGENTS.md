@@ -39,7 +39,17 @@ Keep camera originals outside the project in a private archive. Only bring clean
 ```
 oak-lodge-garden/
   index.html          # Entry point. Loads React + Babel + all components
-  paper.css           # Full design system. Paper/ink aesthetic, 5 seasonal palettes
+  paper.css           # Paper/ink base, local font declarations, 5 seasonal palettes
+  notebook.css        # Navigation, plans, index, profiles and journal
+  bed-detail.css      # Bed maps, monthly galleries and viewer
+  care-views.css      # Seasonal and watering views
+  vendor/             # Local React 18, ReactDOM, Babel, fonts and licences
+  Notebook.jsx        # Shared navigation, palette controls and helpers
+  Survey.jsx          # Plan zoom, measurement visibility, place list and zone targets
+  PlantIndex.jsx      # All-plant search, filters and inventory downloads
+  photo-display.js    # Viewer paths and unavailable frames
+  _config.yml         # Pages exclusions, including camera originals
+  tests/garden-integrity.cjs # Optional comparison with the preserved survey and inventory
   data.js             # SINGLE SOURCE OF TRUTH. All zones, plants, photos, bed maps
   palette.js          # Seasonal palette switcher (Spring/Summer/Autumn/Winter/Night)
   app.jsx             # Main shell. Handles routing between plan/bed/plant views
@@ -70,6 +80,7 @@ oak-lodge-garden/
     plants.json       # Plant data as standalone JSON (mirrors data.js PLANTS)
   images/
     thumbs/           # Generated 360×540 max WebP display derivatives
+    display/          # Metadata-free JPEG enlargements as WebP, 1920 px max
     may-2026/         # 21 photos, all WebP, max 1200px
       bed1.jpg, bed1-close1.jpg, bed1-close2.jpg
       bed2-1.jpg, bed2-2.jpg, bed2-kitchen.jpg, bed2-steps.jpg,
@@ -89,7 +100,7 @@ oak-lodge-garden/
 - **Babel standalone** (compiles JSX in the browser — fine for static hosting)
 - **Pure CSS** (paper.css, no framework)
 - **No backend** — everything is static files on GitHub Pages
-- **Fonts:** Caveat (handwritten), Cormorant Garamond (serif), Special Elite (typewriter), Gloock (display) — all Google Fonts
+- **Fonts:** Caveat (handwritten), Cormorant Garamond (serif), Special Elite (typewriter), Gloock (display) — local copies under `vendor/`
 
 ### Why no build step?
 Deliberate choice. Brad is not an engineer. The repo needs to be updatable by dropping files in and running git push. No npm install, no build commands, no CI pipeline.
@@ -149,9 +160,9 @@ Back-garden zone labels include `"Bed 1"`–`"Bed 5"`, `"Stone Bed"`, `"Patio"`,
   }
 }
 ```
-**Adding a new month:** add a new top-level key (e.g. `"jul-2026"`) with the same structure. BedDetail.jsx reads the last key alphabetically — no hardcoding, just keep keys in alphabetical order.
+**Adding a new month:** add a new top-level key (e.g. `"jul-2026"`) with the same structure. BedDetail.jsx exposes all available months in the bed gallery. Use the same month key and label conventions as the surrounding records.
 
-**Archive photos:** If a bed is replanted, add a `{zoneKey}Archive` sub-key in the same month entry (e.g. `bed3Archive`). BedDetail.jsx renders these in a separate "As it was" section with a sepia-toned polaroid style. Currently used for Bed 3 (June 2026 replant).
+**Archive photos:** If a bed is replanted, add a `{zoneKey}Archive` sub-key in the same month entry (e.g. `bed3Archive`). BedDetail.jsx renders these in a separate "As it was" section with a sepia-toned polaroid style. The June replant was then known as Bed 3 and is now filed under Bed 4.
 
 ### BED_PLANT_MAPS
 Clickable plant positions on the bed detail map. Each entry:
@@ -201,7 +212,6 @@ Scale: ~50px = 1m, SVG viewBox 820×620. Two levels connected by steps.
 
 **Transition**
 - Steps (~3m × 3m) — block paving, several levels
-- Little Pot 1 — small blue pot at top of steps
 - Flower Bed 4 (≈1.8m × 0.8m) — Apple tree with bird feeders; occupies the first third above the Stone Bed
 
 **Lower level (south, house end)**
@@ -210,19 +220,19 @@ Scale: ~50px = 1m, SVG viewBox 820×620. Two levels connected by steps.
 - Flower Bed 3 — horizontal wall-gap arm split from Bed 2 in July 2026; Sedum 'Rose Carpet', four Double Play Big Bang Spiraea plus relocated Magic Carpet, assumed Evergreen Candytuft, Centaurea, inherited Rose, assumed Variegated Lesser Periwinkle, Weeping Cherry and assumed yellow Corydalis
 - Stone Bed (~6m × 1m) — Gravel bed with 22 mapped plants: dark Phormium, oakleaf Hydrangea, purple fountain grass, Agapanthus, hardy houseleeks and stonecrops, two Ajugas, small alpines and two tender Echeverias; the Cabbage Tree is correctly recorded in Bed 5
 - Patio (~6m × 3m) — Composite decking, Clematis montana on left house wall
-- Skimmia Pot — former Nemesia/Lobelia pot south of the Cercis; Skimmia 'Cleopatra' and Hedera helix 'Yellow Ripple'
+- Skimmia Pot — former Nemesia/Lobelia pot south of the Cercis; Skimmia 'Cleopatra', Skimmia 'Antarctica' and three grouped Viola 'Rocky Purple Picotee'
 - Viburnum Pot — new pot in the Lobelia's former Bed 4-side position; Viburnum tinus Spirit
 - Bed 2/3 Wall Pot — pot on the shared brick wall; Viburnum 'Lisarose' and an additional Vinca minor 'Illumination'
 - Cercis Pot — terracotta specimen pot in the former stair-corner location; Cercis canadensis 'Carolina Sweetheart'
 - Little Pot 1 — small blue pot shifted south below the current Abelia pot in August 2026
 - Abelia Pot — the former Coreopsis and Echinacea pot, at Little Pot 1's previous position; Raspberry Profusion swapped here from Back Bed 2 in the November 2026 update
-- The Cercis, Viburnum, Skimmia, Abelia, Little Pots 1 and 2, Candy House wall pot, September white-and-blue pot group and new three-can cluster are nested inside the Steps folio. The older boundary-wall Front Pots remain a separate front-garden folio.
+- The Cercis, Viburnum, Skimmia, Abelia, Little Pots 1 and 2, Phormium wall pot, September white-and-blue pot group and new three-can cluster are nested inside the Steps folio. The older boundary-wall Front Pots remain a separate front-garden folio.
 - Patio Kitchen & Lounge — one merged hardscape section; the Hanging Baskets are nested inside its folio
 - Front Pot — glazed pot on the front-garden gravel immediately south of Front Bed 2; Gazania, Calibrachoa, Bacopa White
 
 ---
 
-## Plant inventory summary (updated November 2026)
+## Selected inventory groups (November 2026 planting, checked December 2026)
 
 | Zone | Count | Key plants |
 |------|-------|-----------|
@@ -236,9 +246,9 @@ Scale: ~50px = 1m, SVG viewBox 820×620. Two levels connected by steps.
 | Tree | 1 | Pear Tree (Pyrus) |
 | Big Pot 1 | 6 | Fuchsia, Verbena, Calibrachoa, Nepeta, Lobelia, Petunia |
 | Big Pot 2 | 5 | Lobelia, Verbena, Petunia, Nepeta, Fuchsia |
-| Little Pot 1 | 2 | Geranium, Petunia |
+| Little Pot 1 | 1 | Helleborus Ice N' Roses Bennotta |
 | Little Pot 2 | 1 | Coreopsis Gold moved from its former pot |
-| Skimmia Pot | 2 | Skimmia 'Cleopatra' and Hedera helix 'Yellow Ripple' — added August 2026; Nemesia moved on to Front Bed 4 |
+| Skimmia Pot | 3 | Skimmia 'Cleopatra', Skimmia 'Antarctica' and three grouped Viola 'Rocky Purple Picotee' |
 | Viburnum Pot | 1 | Viburnum tinus Spirit — added August 2026 |
 | Bed 2/3 Wall Pot | 2 | Viburnum 'Lisarose' and an additional Vinca minor 'Illumination' — added August 2026 |
 | Cercis Pot | 1 | Cercis canadensis 'Carolina Sweetheart' — added August 2026 |
@@ -248,11 +258,11 @@ Scale: ~50px = 1m, SVG viewBox 820×620. Two levels connected by steps.
 | Hanging Basket 3 | 4 | Lysimachia, Chrysanthemum, Cyclamen and two grouped unidentified Hedera; Fuchsia and fern moved to Bed 1 in September 2026 |
 | Front Pot | 4 | Gazania 'Sunny Side Up', Gazania 'Orange Flame', Calibrachoa, Bacopa White — new June 2026 |
 | Front Bed 2 | 5 | Three Coprosmas including new ‘City Knights’, Hebe ‘Kiwi’ and Polemonium ‘Golden Feathers’; Begonia Cocktail ‘Gin’ removed and archived July 2026 |
-| Front Bed 3 | 5 | Climbing Rose 'Super Fairy', pink rose, relocated Variegated Dogwood and Red Hot Poker, Leucothoe 'Little Flames' |
+| Front Bed 3 | 6 | Cercis 'Eternal Flame', Climbing Rose 'Super Fairy', assumed 'Compassion', relocated Variegated Dogwood and assumed Red Hot Poker 'Royal Standard', Leucothoe 'Little Flames' |
 | Front Bed 4 | 16 | Two climbing roses; two mixed Physocarpus clusters containing three Little Devils and three Lady in Reds; Purple Gem, Rhododendron 'Libretto', Azaleas 'Silvester' and 'Lotte', relocated Nemesia 'Lady Penelope', Hydrangea 'Petite Star' (October addition in Polar Passion’s former position), Festuca, Photinia, Achillea, Dahlia 'Tampico', Verbena 'Margaret's Memory' and Calluna Trio Mix |
-| Front Bed 5 | 23 | Established Laurel, Choisya and climbers plus five heathers, Ceratostigma, Hypericum, Sollya, Hebe, Salvia, moved Astrantia and Flaming Silver, Hydrangea 'Bloody Marie', Euphorbia 'Ascot Petite' and Jurassic Gold fern; Honeysuckle and a failed Little Devil removed August 2026 |
+| Front Bed 5 | 24 | Choisya, shrub rose, bay, Skimmia, hardy Fuchsia, Clematis, Viola 'Rocky Purple Picotee', five heathers, Ceratostigma, Hypericum, Sollya, Hebe, Salvia, moved Astrantia and Flaming Silver, Hydrangea 'Bloody Marie', Euphorbia 'Ascot Petite' and Jurassic Gold fern; Honeysuckle and a failed Little Devil removed August 2026 |
 
-Full descriptions, characteristics and care data for every plant are in the `data.js` PLANTS object.
+The assembled `window.OAK.PLANTS` and `data/plants.json` include all 44 groups. The table is a partial reference.
 
 ---
 
@@ -282,19 +292,20 @@ The aesthetic is a hand-drawn garden notebook. Paper textures, slightly rough SV
 
 ## Navigation / routing
 
-No router library. Simple state in `app.jsx`:
+No router library. State in `app.jsx` is reflected in hash URLs and browser history. Plant URLs use the stable ID. Examples of view state include
 ```javascript
 view = { name: "plan" }
-         | { name: "calendar" }
+         | { name: "plants" }
+         | { name: "calendar", month: 2 }
          | { name: "watering" }
          | { name: "journal" }
          | { name: "bed", zoneKey: "bed1" }
-         | { name: "plant", zoneKey: "bed1", plantIndex: 2 }
+         | { name: "plant", zoneKey: "bed1", plantId: "bed1-japanese-maple" }
 ```
 
-`setView()` replaces the whole object. `window.scrollTo({ top: 0 })` on every transition.
+`navigate()` adds a history entry. `refine()` updates filters or the month in place. Back restores the previous view and scroll position.
 
-**Plant-card return path:** opening a plant card from somewhere other than its bed needs to know where "back" goes. This is tracked with a dedicated boolean per source — `calendarPlantReturn`, `wateringPlantReturn`, `housePlantReturn` and `journalPlantReturn` — set in `openPlant()` by the matching source flag and checked in `closePlant()` to route back to the right view. Any new entry point must follow the same explicit pattern (there is no generic "return to" field — this is deliberate small duplication rather than a premature abstraction).
+**Plant-card return path:** opening a plant card from somewhere other than its bed needs to know where "back" goes. This is tracked with a dedicated boolean per source — `calendarPlantReturn`, `wateringPlantReturn`, `housePlantReturn`, `journalPlantReturn` and `indexPlantReturn` — set in `openPlant()` by the matching source flag and checked in `closePlant()` to route back to the right view. Any new entry point must follow the same explicit pattern (there is no generic "return to" field — this is deliberate small duplication rather than a premature abstraction).
 
 ---
 
@@ -305,26 +316,26 @@ view = { name: "plan" }
 3. CoWork automation (`garden-photo-sync.sh`) picks them up, converts to WebP, files to `images/[mon]-[year]/`, commits and pushes
 4. **Manual step still needed:** update `PHOTOS_BY_MONTH` in `data.js` with the new month's paths
 5. If the photographs record new garden activity or add a public photo update, add or update that month in `journal-data.js` and select 2–4 representative collage photographs.
-6. Run `python3 generate-thumbnails.py` in the repo after adding photo paths. The site falls back to originals if a thumbnail is missing, but cards and galleries will be slower until this runs.
+6. Run `python3 generate-thumbnails.py` in the repo after adding photo paths. This produces thumbnails and metadata-free display copies for JPEGs. Use clean WebPs for new public images.
 
 **Script location:** `~/oak-lodge-garden/garden-photo-sync.sh`
 **Naming convention:** `images/jun-2026/bed1.webp`, `images/jun-2026/patio.webp`, etc.
-**Display thumbnails:** generated under `images/thumbs/` at a maximum of 480×720px; originals are retained for full-screen viewing.
+**Display thumbnails:** generated under `images/thumbs/` at a maximum of 360×540px. JPEG enlargements use WebPs under `images/display/`. Pages exclusions cannot remove camera originals from Git or its history.
 
 ---
 
 ## Gotchas and decisions
 
 - **`tweaks-panel.jsx` is gone.** It was a Codex Design prototyping harness. It has been replaced with `palette.js`. Do not re-introduce it. **Design keeps putting it back in index.html — always check index.html after any Design delivery and replace `tweaks-panel.jsx` with `palette.js` before pushing.**
-- **No `npm install`.** The React UMD builds are loaded from unpkg CDN. This is intentional. Don't add a package.json or build step.
+- **No `npm install`.** The React UMD builds are loaded from the local `vendor/` folder. This is intentional. Don't add a package.json or build step.
 - **Babel compiles JSX in the browser.** This means `<script type="text/babel">`. Don't change these to `type="module"` — it breaks.
 - **Photos are JPG not WebP** in the current `may-2026` folder (converted from HEIC via pillow-heif). Future months will be WebP via CoWork.
 - **`stone` not `stoneBed`** — the zone key in `data.js` is `stone`, not `stoneBed` as it was in the earlier prototype. Don't confuse them.
 - **July 2026 back-plan correction:** old Bed 2 was split into Bed 2 + Bed 3; the apple-tree bed became Bed 4; the Wisteria bed became Bed 5. Above the full-width Stone Bed, Bed 4 uses the first third, the middle third is open, and Bed 5's mirrored-L arm uses the final third. The steps retain their original rectangular footprint.
 - **`plantKey` is null** for `steps`, `kitchen`, `lounge` — no plants there, don't add a plant list to those views.
 - **Clematis is in Patio zone**, not Stone Bed. It was moved. Left side of the house wall.
-- **`frontpot` must be in GardenPlan.jsx `order` array** — the zone render order is hardcoded. Any new zone must be added there explicitly (and to the legend array below it).
-- **Archive photo system** — `{zoneKey}Archive` sub-keys in `PHOTOS_BY_MONTH` hold historical photos for replanted beds. BedDetail.jsx renders them as a sepia "As it was / Pre-June 2026" section. Currently only `bed3Archive` is used.
+- **`frontpot` must be in FrontGardenPlan.jsx `order` array** — the zone render order is hardcoded. Any new zone must be added there explicitly (and to the `SurveyPage` place list).
+- **Archive photo system** — `{zoneKey}Archive` sub-keys in `PHOTOS_BY_MONTH` hold historical photos for replanted beds. BedDetail.jsx renders them as an “As it was” album with period-specific captions and removes duplicate filenames within that archive.
 - **`june-2026-updates/` folder** — WebP conversions of the June 2026 update photos (replant, new dahlia, front pot etc). Distinct from `june-2026/` which holds the full-bed photos taken earlier that month.
 - **Cache-busting query strings** — every local script/stylesheet tag in `index.html` has a `?v=YYYYMMDD` suffix (e.g. `watering-data.js?v=20260704`). Without this, browsers (and GitHub Pages' CDN) can keep serving a stale cached copy of `data.js`/`watering-data.js`/the `.jsx` files after a deploy, so an update looks like it silently didn't take effect. **Bump the date in every `?v=` suffix in `index.html` whenever you edit any of those files** — a shared date is fine, it doesn't need to be per-file.
 
@@ -338,14 +349,9 @@ As of June 2026, all beds and new zones have photos. June update photos (Bed 3 r
 
 ## Backlog
 
-See `BACKLOG.md` for the full prioritised list. Audit remediation is ordered ahead of new product work:
+See `BACKLOG.md` and `docs/audits/2026-12-24-notebook-review.html` for priorities. Runtime dependencies, browser history, monthly galleries and swipe controls are now implemented. The optional browser checks are documented in `README.md`. Photo registration is still manual. Backup and stale branch decisions are outstanding.
 
-1. **Data and deployment foundations** — remove the Bed 2/3 runtime mutation, regenerate stale data copies from `data.js`, and harden `deploy.sh`.
-2. **Resilient loading and navigation** — self-host pinned runtime dependencies, add hash routing/history, and add browser smoke checks.
-3. **Repository cleanup** — remove raw and duplicate assets only after Brad confirms the external backups and stale branch decision.
-4. **Plant identity and safety** — confirm generic plant records from labels/photos, then add relevant toxicity and handling cautions.
-
-Product work retained for after remediation: monthly bed timelines, mobile gallery swipe and automatic registration of monthly photos in `data.js`.
+The original drawings and the written measurements differ in places, especially Back Bed 4 (the earlier notes above say 1.8 m, the site says 1.2 m). The December redesign retained the original site dimensions. `node tests/garden-integrity.cjs` compares the plan geometry and plant inventory against a saved baseline. Front Bed 5 has written positions for the shrub rose and Viola 'Rocky Purple Picotee' but no individual pins for them.
 
 **Done and off the list:**
 - Watering guide (`WateringGuide.jsx` + `watering-data.js`) — weekly frequency grid by zone, plus an "overwatering watch" section flagging drought-tolerant plants sharing a bed/pot with thirstier neighbours (July 2026)

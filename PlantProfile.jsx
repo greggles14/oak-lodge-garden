@@ -3,7 +3,7 @@
 
 const { useState: useState_PP } = React;
 
-function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLightbox }) {
+function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLightbox, onLocation }) {
   if (!plant || !plant.profile) return null;
 
   const profile = plant.profile;
@@ -11,12 +11,20 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const floweringMonths = profile.floweringMonths || [];
   const hasFloweringWindow = floweringMonths.length > 0;
-  const journal = (window.OAK.PLANT_PHOTOS_BY_ID || {})[plant.id] || [];
+  // Retain the recorded month labels. Extra specimen photographs with
+  // no dated album must remain undated.
+  const dated = availableAlbums(window.OAK.PLANT_PHOTOS_BY_ID[plant.id] || []);
+  const inAlbum = new Set(dated.flatMap(entry => entry.photos.map(ph => ph.src)));
+  const other = [...new Set(plant.photos || [])].filter(src => !inAlbum.has(src) && !blankFrames.has(src));
+  const journal = other.length ? [...dated, {
+    month:"undated", label:"Other specimen photographs",
+    photos:other.map(src => ({src, caption:plant.name}))
+  }] : dated;
+  const history = window.OAK.JOURNAL.entries.flatMap(entry => entry.events.filter(e => e.plantId === plant.id));
+  const gallery = journal.flatMap(entry => entry.photos.map(photo => ({ ...photo, album:entry.label })));
   const latestEntry = journal[0] || null;
   const latestPhoto = latestEntry && latestEntry.photos ? latestEntry.photos[0] : null;
-  const heroPhoto = latestPhoto || ((plant.photos || [])[0]
-    ? { src: plant.photos[0], caption: plant.name }
-    : null);
+  const heroPhoto = latestPhoto;
   const waterBand = (window.OAK.WATER_BANDS_BY_ID || {})[plant.id]
     || (plantKey ? (window.OAK.WATER_BANDS[plantKey] || {})[plant.name] : null);
   const waterInfo = waterBand ? window.OAK.WATER_BAND_INFO[waterBand] : null;
@@ -26,12 +34,12 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
   const [heroFailed, setHeroFailed] = useState_PP(false);
 
   const handleHeroError = () => {
-    if (heroPhoto && heroSrc !== heroPhoto.src) setHeroSrc(heroPhoto.src);
+    if (heroPhoto && heroSrc !== window.OAK.displayFor(heroPhoto.src)) setHeroSrc(window.OAK.displayFor(heroPhoto.src));
     else setHeroFailed(true);
   };
 
   const openPhoto = (photo) => {
-    if (photo && onOpenLightbox) onOpenLightbox(photo);
+    if (photo && onOpenLightbox) onOpenLightbox({ ...photo, gallery });
   };
 
   return (
@@ -41,9 +49,19 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
           <span className="arr" aria-hidden="true">←</span>
           <span>back to {backLabel || zoneTitle}</span>
         </button>
-        <div className="t-stamp">Plant portrait · researched profile</div>
+        {onLocation && <button className="inkbtn pp-place" onClick={onLocation}>Open {zoneTitle} →</button>}
       </div>
 
+      <nav className="profile-nav" aria-label="In this profile">
+        {Object.entries({glance:"At a glance", care:"Care", season:"Seasons", problems:"Problems", about:"Botany & safety", oak:"History & photos", sources:"Sources"}).map(([id, label]) =>
+          <button key={id} onClick={() => {
+            const target = document.getElementById(id + "-heading");
+            target.tabIndex = -1;
+            target.focus({preventScroll:true});
+            target.scrollIntoView({block:"start"});
+          }}>{label}</button>
+        )}
+      </nav>
       <header className="pp-hero">
         <div className="pp-hero-photo polaroid">
           <span className="tape pp-tape-left" aria-hidden="true" />
@@ -65,7 +83,7 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
               </button>
             ) : (
               <div className="imgfallback pp-hero-fallback">
-                <span>{plant.name}</span>
+                <OakSprig/><span>{heroPhoto ? "Photo unavailable" : "No usable specimen photograph"}</span>
               </div>
             )}
           </div>
@@ -101,11 +119,11 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
           <div>
             <div className="pp-subheading">{display.cycleTitle || "Flowering period"}</div>
             <div className="pp-small-note">
-              {display.cycleNote || "Typical UK window; weather and trimming affect the length of the display."}
+              {display.cycleNote || "Weather and trimming can change the typical UK flowering period."}
             </div>
           </div>
           {hasFloweringWindow ? (
-            <div className="pp-months" aria-label={`Flowers ${floweringMonths.join(" to ")}`}>
+            <div className="pp-months" role="img" aria-label={`Typical flowering months: ${floweringMonths.join(", ")}`}>
               {months.map((month) => {
                 const active = floweringMonths.includes(month);
                 return <span key={month} className={active ? "is-flowering" : ""}>{month}</span>;
@@ -240,16 +258,27 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
             <div><dt>First observation</dt><dd>{profile.oakLodge.observation}</dd></div>
           </dl>
           <aside className="pp-field-note">
-            <div className="t-stamp">{display.fieldNoteLabel || "Field note · July ’26"}</div>
+            <div className="t-stamp">{display.fieldNoteLabel || "Field note"}</div>
             <p className="t-hand">{profile.oakLodge.status}</p>
           </aside>
         </div>
+
+        {history.length > 0 && <section className="specimen-history" aria-label="Recorded changes">
+          <h3 className="pp-subheading">From the garden journal</h3>
+          {history.map(event => <article key={event.id}>
+            <time dateTime={event.date} className="t-mono">{event.dateLabel}</time>
+            <div><h4>{event.title}</h4>
+              {event.from && event.to && <p className="t-hand">{event.from} → {event.to}</p>}
+              <p>{event.note}</p>
+            </div>
+          </article>)}
+        </section>}
 
         {journal.length > 0 && (
           <div className="pp-journal">
             <div className="pp-subheading">Photo journal</div>
             {journal.map((entry) => (
-              <div className="pp-journal-entry" key={entry.month}>
+              <div className="pp-journal-entry" key={entry.label}>
                 <div className="t-mono pp-journal-date">{entry.label}</div>
                 <div className="pp-journal-photos">
                   {entry.photos.map((photo, index) => (
@@ -262,7 +291,7 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
                     >
                       <span className="tape" aria-hidden="true" />
                       <span className="frame">
-                        <img src={window.OAK.thumbnailFor(photo.src)} alt={photo.caption} loading="lazy" decoding="async" />
+                        <NotebookThumb src={photo.src}/>
                       </span>
                       <span className="caption">{photo.caption}</span>
                     </button>
@@ -277,7 +306,7 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
       <section className="pp-section pp-sources" aria-labelledby="sources-heading">
         <SectionHeading eyebrow="Research record" title="Sources & confidence" id="sources-heading" />
         <p className="pp-source-intro">
-          {display.sourceIntro || "Cultivar facts are sourced; position, photographs and performance notes are Oak Lodge observations. Where the plant has not yet been through a full season here, the profile says so."}
+          {display.sourceIntro || "The references below support the plant description and care notes. Positions, photographs and observations come from Oak Lodge."}
         </p>
         <ol>
           {profile.sources.map((source) => (
@@ -296,7 +325,7 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
           <span className="arr" aria-hidden="true">←</span>
           <span>back to {backLabel || zoneTitle}</span>
         </button>
-        <div className="t-mono">researched · july 2026 &nbsp;·&nbsp; observed at oak lodge</div>
+        <div className="t-mono">Oak Lodge · specimen profile</div>
       </footer>
 
       <style>{`
@@ -393,7 +422,7 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
         .pp-care-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
         .pp-care-intro > p { font-size: 20px; margin: 0; }
         .pp-water-stamp {
-          flex: 0 0 auto; display: grid; gap: 2px; min-width: 210px; padding: 12px 16px;
+          flex: 0 1 300px; display: grid; gap: 2px; min-width: min(210px, 100%); max-width: 100%; padding: 12px 16px;
           border: 1px dashed var(--accent); transform: rotate(0.6deg);
           background: color-mix(in oklab, var(--paper) 94%, var(--accent) 6%);
         }
@@ -495,6 +524,7 @@ function PlantProfile({ plant, zoneTitle, backLabel, plantKey, onBack, onOpenLig
           .pp-fact:nth-last-child(-n + 3) { border-bottom: 1px solid var(--hairline); }
           .pp-fact:nth-last-child(-n + 2) { border-bottom: 0; }
           .pp-care-intro { align-items: flex-start; flex-direction: column; }
+          .pp-water-stamp { flex-basis:auto; }
           .pp-care-grid, .pp-water-cues, .pp-problems, .pp-about-grid, .pp-oak-grid { grid-template-columns: 1fr; }
           .pp-journal-photos { grid-template-columns: 1fr 1fr; }
         }

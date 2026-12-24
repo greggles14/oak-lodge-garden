@@ -47,7 +47,8 @@ function run(argv) {
   const script = /<script src="([^"?]+)\?v=[^"]+"><\/script>/g;
   let match;
   while ((match = script.exec(html))) {
-    if (/^https?:/.test(match[1])) continue;
+    // The export runs without a browser DOM. Skip local and remote UI libraries.
+    if (/^(?:https?:|(?:\.\/)?vendor\/)/.test(match[1])) continue;
     eval(readText(`${argv[0]}/${match[1]}`));
   }
   if (!window.OAK.PLANT_CARE_REVIEW) throw new Error("Reviewed plant data did not load");

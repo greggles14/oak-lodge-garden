@@ -1,7 +1,5 @@
 // Oak Lodge Garden — visual month-by-month change journal.
 
-const { useMemo: useMemo_GJ, useState: useState_GJ } = React;
-
 const JOURNAL_AREAS = [
   { id: "all", label: "All" },
   { id: "back", label: "Back Garden" },
@@ -18,117 +16,59 @@ const JOURNAL_ACTIONS = {
   photographed: { label: "photographed", mark: "◎" },
 };
 
-function GardenJournal({ onOpenPlant, onOpenZone, onOpenLightbox }) {
-  const entries = (window.OAK.JOURNAL && window.OAK.JOURNAL.entries) || [];
-  const [area, setArea] = useState_GJ("all");
-  const [jumpedMonth, setJumpedMonth] = useState_GJ(entries[0] ? entries[0].id : null);
-
-  const visibleEntries = useMemo_GJ(
-    () => entries.filter((entry) => area === "all" || entry.events.some((event) => event.area === area)),
-    [entries, area]
-  );
-  const years = useMemo_GJ(
-    () => Array.from(new Set(entries.map((entry) => entry.year))),
-    [entries]
-  );
-  const eventCount = visibleEntries.reduce(
-    (total, entry) => total + entry.events.filter((event) => area === "all" || event.area === area).length,
-    0
-  );
-
-  const jumpTo = (entryId) => {
-    const target = document.getElementById(`journal-${entryId}`);
-    if (!target) return;
-    setJumpedMonth(entryId);
-    target.scrollIntoView({ behavior: prefersReducedJournalMotion() ? "auto" : "smooth", block: "start" });
-    window.setTimeout(() => target.focus({ preventScroll: true }), prefersReducedJournalMotion() ? 0 : 380);
-  };
-
-  const jumpToYear = (year) => {
-    const first = visibleEntries.find((entry) => entry.year === year) || entries.find((entry) => entry.year === year);
-    if (first) jumpTo(first.id);
-  };
-
+function GardenJournal({ view, onChange, onOpenPlant, onOpenZone, onOpenLightbox }) {
+  const entries = window.OAK.JOURNAL.entries;
+  const { area = "", kind = "", q = "", entry: month = "" } = view;
+  const visibleEntries = entries.map(entry => ({
+    ...entry,
+    events:entry.events.filter(event => (!area || area === event.area)
+      && (!kind || kind === event.type)
+      && notebookMatch([event.title,event.note,event.from,event.to,event.location,event.dateLabel].join(" "), q))
+  })).filter(entry => entry.events.length);
+  const shown = visibleEntries.filter(entry => !month || month === entry.id);
+  const eventCount = shown.reduce((total,entry) => total + entry.events.length, 0);
+  const clear = () => onChange({area:"",kind:"",q:"",entry:""});
   return (
     <div className="journal-root page-turn">
-      <header className="journal-hero">
-        <div className="journal-hero-copy">
-          <div className="t-stamp journal-kicker">The Oak Lodge record · what changed &amp; when</div>
+      <header className="index-heading">
+        <div>
+          <div className="t-stamp">Oak Lodge · since May 2026</div>
           <h1 className="t-display">Garden journal</h1>
-          <p className="t-hand journal-deck">
-            new arrivals, second chances, things that moved on — and the photographs that remember them
-          </p>
         </div>
-        <div className="journal-volume">
-          <div className="stamp">Vol. iii · changes</div>
-          <div className="t-mono">
-            opened · may 2026<br />
-            {entries.length} monthly pages · {entries.reduce((sum, entry) => sum + entry.events.length, 0)} notes<br />
-            recorder · b. h.
-          </div>
-        </div>
+        <div className="t-hand journal-signature">{entries.length} monthly entries · b. h.</div>
       </header>
-
-      <div className="journal-intro-rule" aria-hidden="true">
-        <span>latest entry first</span>
-      </div>
-
-      <section className="journal-index" aria-label="Journal controls">
-        <div className="journal-index-block">
-          <div className="t-stamp">Year</div>
-          <div className="journal-year-list">
-            {years.map((year) => (
-              <button key={year} className="journal-year" onClick={() => jumpToYear(year)}>
-                {year}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="journal-index-block journal-month-block">
-          <div className="t-stamp">Turn to a page</div>
-          <div className="journal-month-list">
-            {entries.map((entry) => (
-              <button
-                key={entry.id}
-                className="journal-month-tab"
-                aria-pressed={jumpedMonth === entry.id}
-                onClick={() => jumpTo(entry.id)}
-              >
-                {entry.label.replace(` ${entry.year}`, "")}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="journal-index-block journal-filter-block">
-          <div className="t-stamp">Show me</div>
-          <div className="journal-filter-list" role="group" aria-label="Filter journal by location">
-            {JOURNAL_AREAS.map((filter) => (
-              <button
-                key={filter.id}
-                className="journal-filter"
-                aria-pressed={area === filter.id}
-                onClick={() => {
-                  setArea(filter.id);
-                  setJumpedMonth(null);
-                }}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
+      <section className="ledger-search" aria-label="Journal controls">
+        <label className="notebook-search">
+          <OakIcon name="search"/>
+          <input type="search" aria-label="Search journal events" value={q} placeholder="Search events and locations"
+            onChange={e => onChange({q:e.target.value,entry:""})}/>
+        </label>
+        <select aria-label="Journal area" value={area} onChange={e => onChange({area:e.target.value,entry:""})}>
+          <option value="">Everywhere</option>
+          {JOURNAL_AREAS.slice(1).map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+        </select>
+        <select aria-label="Event type" value={kind} onChange={e => onChange({kind:e.target.value,entry:""})}>
+          <option value="">All events</option>
+          {Object.entries(JOURNAL_ACTIONS).map(([key,action]) => <option key={key} value={key}>{action.label}</option>)}
+        </select>
+        <div className="journal-month-list" role="group" aria-label="Months with matching events">
+          <button className="journal-month-tab" aria-pressed={!month} onClick={() => onChange({entry:""})}>All months</button>
+          {visibleEntries.map(entry => (
+            <button key={entry.id} className="journal-month-tab" aria-pressed={month === entry.id}
+              onClick={() => onChange({entry:entry.id})}>{entry.label}</button>
+          ))}
         </div>
       </section>
-
-      <div className="t-hand journal-result-note" aria-live="polite">
-        {eventCount} {eventCount === 1 ? "note" : "notes"} across {visibleEntries.length} {visibleEntries.length === 1 ? "month" : "months"}
+      <div className="index-feedback">
+        <span role="status">{eventCount} {eventCount === 1 ? "event" : "events"} across {shown.length} {shown.length === 1 ? "month" : "months"}</span>
+        {(area || q || kind || month) && <button className="inkbtn" onClick={clear}>Clear filters</button>}
       </div>
+      {!shown.length && <p className="empty-results">No events match this search. Try a shorter phrase or clear the filters.</p>}
 
       <div className="journal-timeline">
-        {visibleEntries.map((entry, entryIndex) => {
-          const events = entry.events.filter((event) => area === "all" || event.area === area);
-          const photos = entry.photos.filter((photo) => area === "all" || photo.area === area);
+        {shown.map((entry) => {
+          const events = entry.events;
+          const photos = entry.photos.filter((photo) => !area || photo.area === area);
           return (
             <article
               className="journal-entry"
@@ -149,7 +89,7 @@ function GardenJournal({ onOpenPlant, onOpenZone, onOpenLightbox }) {
 
                 <div className="journal-page journal-page-photos">
                   <div className="journal-date-line">
-                    <span className="t-stamp">Entry {String(entries.length - entryIndex).padStart(2, "0")}</span>
+                    <span className="t-stamp">Entry {String(entries.length - entries.findIndex(item => item.id === entry.id)).padStart(2, "0")}</span>
                     <time className="t-hand" dateTime={`${entry.year}-${String(entry.month).padStart(2, "0")}`}>
                       {entry.label}
                     </time>
@@ -164,7 +104,7 @@ function GardenJournal({ onOpenPlant, onOpenZone, onOpenLightbox }) {
                           key={photo.id}
                           photo={photo}
                           index={photoIndex}
-                          onOpen={() => onOpenLightbox(photo)}
+                          onOpen={() => onOpenLightbox({ ...photo, gallery:photos, album:entry.label })}
                         />
                       ))}
                     </div>
@@ -179,7 +119,7 @@ function GardenJournal({ onOpenPlant, onOpenZone, onOpenLightbox }) {
                   <div className="journal-ledger-head">
                     <div>
                       <div className="t-stamp">The change ledger</div>
-                      <h3 className="t-display">What happened</h3>
+                      <h3 className="t-display">{q || kind || area ? "Matching events" : "What happened"}</h3>
                     </div>
                     <span className="journal-entry-count t-mono">{events.length} {events.length === 1 ? "entry" : "entries"}</span>
                   </div>
@@ -262,7 +202,7 @@ function JournalEvent({ event, onOpenPlant, onOpenZone }) {
             <span className="journal-location-pin" aria-hidden="true">·</span>
             {zone ? (
               <button className="journal-zone-link t-mono" onClick={() => onOpenZone(event.zoneKey)}>
-                {zone.environment === "indoor" ? `${zone.floor} · ${zone.room}` : zone.title}
+                {event.location || (zone.environment === "indoor" ? `${zone.floor} · ${zone.room}` : zone.title)}
               </button>
             ) : (
               <span className="t-mono">{event.location}</span>
@@ -272,10 +212,6 @@ function JournalEvent({ event, onOpenPlant, onOpenZone }) {
       </div>
     </li>
   );
-}
-
-function prefersReducedJournalMotion() {
-  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 window.GardenJournal = GardenJournal;

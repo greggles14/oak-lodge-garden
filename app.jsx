@@ -1,356 +1,198 @@
-// Oak Lodge Garden — app.jsx
-// Main shell: routing between plan / bed / plant, palette, lightbox.
-
-const { useState: useState_App, useEffect: useEffect_App, useLayoutEffect: useLayoutEffect_App, useMemo: useMemo_App, useRef: useRef_App } = React;
+// Static hash routes keep copied links inside the GitHub Pages project.
+// A plant URL needs only its permanent ID, even if a specimen moves.
+const OAK_ROUTES = { plan:"back", frontplan:"front", houseplan:"house", plants:"plants", calendar:"calendar", watering:"watering", journal:"journal", bed:"bed", plant:"plant" };
+const OAK_FILTERS = { plants:["q","area","zone","identity","bloom"], journal:["area","kind","q","entry"] };
+function readRoute() {
+  const [path, query] = location.hash.slice(1).replace(/^\//, "").split("?");
+  const [slug, id] = path.split("/");
+  const name = Object.keys(OAK_ROUTES).find(key => OAK_ROUTES[key] === slug);
+  const home = { name:"plan" };
+  const oak = window.OAK;
+  if (!name) return home;
+  if (name === "plant") {
+    const record = Object.hasOwn(oak.PLANT_BY_ID, id) && oak.PLANT_BY_ID[id];
+    return record ? {name, plantId:id, zoneKey:record.zoneKey} : home;
+  }
+  if (name === "bed") {
+    if (!Object.hasOwn(oak.ZONES, id) || id === "frontHedge") return home;
+    return oak.ZONES[id].environment === "indoor" ? {name:"houseplan"} : {name, zoneKey:id};
+  }
+  if (name === "calendar") return {name, month:/^([1-9]|1[0-2])$/.test(id) ? Number(id)-1 : new Date().getMonth()};
+  const params = new URLSearchParams(query);
+  const route = { name };
+  for (const key of OAK_FILTERS[name] || []) if (params.get(key)) route[key] = params.get(key);
+  return route;
+}
+function routeHash(route) {
+  let hash = "#/" + OAK_ROUTES[route.name];
+  if (route.name === "plant") return hash + "/" + route.plantId;
+  if (route.name === "bed") return hash + "/" + route.zoneKey;
+  if (route.name === "calendar") return hash + "/" + (route.month + 1);
+  const params = new URLSearchParams();
+  for (const key of OAK_FILTERS[route.name] || []) if (route[key]) params.set(key, route[key]);
+  return params.size ? hash + "?" + params : hash;
+}
 
 function App() {
-  const [palette, setPalette] = useState_App(window.loadPalette());
-  const [view, setView] = useState_App({ name: "plan" }); // plan | houseplan | frontplan | journal | calendar | watering | bed | plant
-  const [calendarMonth, setCalendarMonth] = useState_App(new Date().getMonth());
-  const [calendarPlantReturn, setCalendarPlantReturn] = useState_App(false);
-  const [wateringPlantReturn, setWateringPlantReturn] = useState_App(false);
-  const [housePlantReturn, setHousePlantReturn] = useState_App(false);
-  const [journalPlantReturn, setJournalPlantReturn] = useState_App(false);
-  const [lightbox, setLightbox] = useState_App(null);
-  const lightboxCloseRef = useRef_App(null);
-  const bedScrollPositionRef = useRef_App(null);
-  const restoreBedScrollRef = useRef_App(false);
-
-  const Z = window.OAK.ZONES;
-  const PLANTS = window.OAK.PLANTS;
-
+  const [palette, setPalette] = React.useState(window.loadPalette);
+  const [view, setView] = React.useState(readRoute);
+  const [calendarMonth, setCalendarMonth] = React.useState(view.month ?? new Date().getMonth());
+  const [lightbox, setLightbox] = React.useState(null);
+  const [origin, setOrigin] = React.useState(() => history.state?.oakOrigin || {});
+  const main = React.useRef(null);
+  const restore = React.useRef(null);
+  const pendingSearch = React.useRef(false);
+  const photos = React.useRef(new Map());
+  const zones = window.OAK.ZONES;
   const dark = palette === "night";
-  const prefersReducedMotion = () =>
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  };
+  const currentPlant = window.OAK.PLANT_BY_ID[view.plantId]?.plant;
+  const inPlant = view.name === "plant";
+  const plan = Object.hasOwn(notebookAreas, view.name);
+  const { calendarPlantReturn, wateringPlantReturn, journalPlantReturn, housePlantReturn, indexPlantReturn } = origin;
+  const plantSource = calendarPlantReturn ? "calendar" : wateringPlantReturn ? "watering"
+    : journalPlantReturn ? "journal" : indexPlantReturn ? "plants"
+    : housePlantReturn || zones[view.zoneKey]?.environment === "indoor" ? "houseplan" : "bed";
+  const section = inPlant ? plantSource : view.name;
+  const activeTab = section === "bed" || Object.hasOwn(notebookAreas, section) ? "plan" : section;
+  const focusable = "button, a[href], input, select, [role=button], [role=tab], summary";
 
-  useEffect_App(() => {
-    window.applyPalette(palette || "spring");
-  }, [palette]);
-
-  // Plant navigation within a bed (prev/next)
-  const plantList = useMemo_App(() => {
-    if (view.name !== "plant" || !view.zoneKey) return [];
-    const z = Z[view.zoneKey];
-    return z.plantKey ? PLANTS[z.plantKey] : [];
+  // Save coordinates and the focused control on the page being left.
+  function remember() {
+    const controls = Array.from(main.current.querySelectorAll(focusable));
+    const focus = controls.indexOf(document.activeElement);
+    history.replaceState({ ...history.state, top:window.scrollY, focus }, "");
+  }
+  function navigate(next, from = {}) {
+    if (next.name === "calendar") next = {month:calendarMonth, ...next};
+    if (next.name === "plant") next = {...next, zoneKey:window.OAK.PLANT_BY_ID[next.plantId].zoneKey};
+    const hash = routeHash(next);
+    if (hash !== routeHash(view)) {
+      remember();
+      history.pushState({oakOrigin:from}, "", hash);
+      setOrigin(from);
+    }
+    if (next.name === "calendar") setCalendarMonth(next.month);
+    restore.current = { top:0 };
+    setView({...next});
+  }
+  // Filtering and month changes edit this page, without a Back stop per keystroke.
+  function refine(fields) {
+    const next = {...view, ...fields};
+    history.replaceState(history.state, "", routeHash(next));
+    if (next.name === "calendar") setCalendarMonth(next.month);
+    setView(next);
+  }
+  function openPhoto(photo) {
+    const key = String(Date.now());
+    photos.current.set(key, photo);
+    if (photos.current.size > 20) photos.current.delete(photos.current.keys().next().value);
+    remember();
+    history.pushState({...history.state, oakPhoto:key}, "");
+    setLightbox(photo);
+  }
+  React.useEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    if (history.state?.oakPhoto) history.replaceState({...history.state, oakPhoto:null}, "");
+    const onPop = event => {
+      const state = event.state || {};
+      const next = readRoute();
+      setLightbox(photos.current.get(state.oakPhoto) || null);
+      setOrigin(state.oakOrigin || {});
+      if (next.name === "calendar") setCalendarMonth(next.month);
+      setView(current => {
+        if (routeHash(current) === routeHash(next)) return current;
+        restore.current = state;
+        return next;
+      });
+    };
+    window.addEventListener("popstate", onPop);
+    return () => { window.removeEventListener("popstate", onPop); history.scrollRestoration = previous; };
+  }, []);
+  React.useLayoutEffect(() => {
+    const heading = main.current.querySelector("h1");
+    document.title = (heading?.textContent || zones[view.zoneKey]?.title || "Garden notebook") + " · Oak Lodge";
+    if (!restore.current) return;
+    const { top, focus } = restore.current;
+    restore.current = null;
+    const target = pendingSearch.current ? document.getElementById("plant-search")
+      : main.current.querySelectorAll(focusable)[focus];
+    pendingSearch.current = false;
+    (target || main.current).focus({preventScroll:true});
+    window.scrollTo({top:top || 0, behavior:"instant"});
   }, [view]);
 
-  const currentPlant = useMemo_App(() => {
-    if (view.name !== "plant") return null;
-    if (view.plantId) return plantList.find((p) => p.id === view.plantId);
-    if (typeof view.plantIndex === "number") return plantList[view.plantIndex];
-    if (view.plantName) return plantList.find((p) => p.name === view.plantName);
-    return null;
-  }, [view, plantList]);
-
-  const currentPlantIndex = useMemo_App(() => {
-    if (!currentPlant) return -1;
-    return plantList.findIndex((p) => p.name === currentPlant.name);
-  }, [currentPlant, plantList]);
-
-  const fullPageProfile = view.name === "plant" && currentPlant && currentPlant.profile;
-
-  useEffect_App(() => {
-    if (fullPageProfile) scrollToTop();
-  }, [fullPageProfile]);
-
-  // Full-page plant profiles replace the bed folio and start at the top. Put
-  // the reader back at the same place in the folio when they close a profile.
-  useLayoutEffect_App(() => {
-    if (view.name !== "bed" || !restoreBedScrollRef.current || !bedScrollPositionRef.current) return;
-    const savedPosition = bedScrollPositionRef.current;
-    restoreBedScrollRef.current = false;
-    window.scrollTo({ top: savedPosition.top, left: savedPosition.left, behavior: "auto" });
-  }, [view]);
-
-  const openZone = (zoneKey) => {
-    setView({ name: "bed", zoneKey });
-    scrollToTop();
-  };
-  const openPlant = ({ zoneKey, plantIndex, plantId, plantName, fromCalendar, fromWatering, fromHousePlan, fromJournal }) => {
-    const openingFromBed = view.name === "bed" && !fromCalendar && !fromWatering && !fromHousePlan && !fromJournal;
-    if (openingFromBed) {
-      bedScrollPositionRef.current = { top: window.scrollY, left: window.scrollX, zoneKey: zoneKey || view.zoneKey };
+  React.useEffect(() => {
+    function shortcut(event) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || lightbox ||
+          event.target.matches("input,textarea,select,[contenteditable]")) return;
+      event.preventDefault();
+      if (view.name === "plants") {
+        document.getElementById("plant-search").focus();
+      } else {
+        pendingSearch.current = true;
+        navigate({name:"plants"});
+      }
     }
-    if (fromCalendar) setCalendarPlantReturn(true);
-    if (fromWatering) setWateringPlantReturn(true);
-    if (fromHousePlan) setHousePlantReturn(true);
-    if (fromJournal) setJournalPlantReturn(true);
-    setView((prev) => ({
-      name: "plant",
-      zoneKey: zoneKey || prev.zoneKey,
-      plantIndex,
-      plantId,
-      plantName,
-    }));
-  };
-  const openPlantFromCalendar = (args) => openPlant({ ...args, fromCalendar: true });
-  const openPlantFromWatering = (args) => openPlant({ ...args, fromWatering: true });
-  const openPlantFromJournal = (args) => openPlant({ ...args, fromJournal: true });
-  const closePlant = () => {
-    const returningFromFullPage = !!fullPageProfile;
-    if (calendarPlantReturn) {
-      setCalendarPlantReturn(false);
-      setView({ name: "calendar" });
-    } else if (wateringPlantReturn) {
-      setWateringPlantReturn(false);
-      setView({ name: "watering" });
-    } else if (housePlantReturn) {
-      setHousePlantReturn(false);
-      setView({ name: "houseplan" });
-    } else if (journalPlantReturn) {
-      setJournalPlantReturn(false);
-      setView({ name: "journal" });
-    } else {
-      restoreBedScrollRef.current = !!bedScrollPositionRef.current && bedScrollPositionRef.current.zoneKey === view.zoneKey;
-      setView({ name: "bed", zoneKey: view.zoneKey });
-    }
-    if (returningFromFullPage && (calendarPlantReturn || wateringPlantReturn || housePlantReturn || journalPlantReturn)) scrollToTop();
-  };
-  const goCalendar = () => {
-    setCalendarPlantReturn(false);
-    setWateringPlantReturn(false);
-    setHousePlantReturn(false);
-    setJournalPlantReturn(false);
-    setView({ name: "calendar" });
-    scrollToTop();
-  };
-  const goWatering = () => {
-    setCalendarPlantReturn(false);
-    setWateringPlantReturn(false);
-    setHousePlantReturn(false);
-    setJournalPlantReturn(false);
-    setView({ name: "watering" });
-    scrollToTop();
-  };
-  const goJournal = () => {
-    setCalendarPlantReturn(false);
-    setWateringPlantReturn(false);
-    setHousePlantReturn(false);
-    setJournalPlantReturn(false);
-    setView({ name: "journal" });
-    scrollToTop();
-  };
-  // Front-garden zones live on their own plan; "back to the garden" from one
-  // of these must return to the front plan, not the back-garden plan.
-  const isFrontZone = (k) =>
-    ["frontBed1", "frontBed2", "frontBed3", "frontBed4", "frontBed5", "frontpot",
-     "frontStone", "frontArbutus", "frontBoxHedge", "frontHedge", "frontPots", "frontApple", "frontGateTree"].includes(k);
-  const goPlanFromBed = () => {
-    setView((prev) => ({ name: isFrontZone(prev.zoneKey) ? "frontplan" : "plan" }));
-    scrollToTop();
-  };
-  const openJournalZone = (zoneKey) => {
-    const zone = Z[zoneKey];
-    setView({ name: zone && zone.environment === "indoor" ? "houseplan" : "bed", ...(zone && zone.environment === "indoor" ? {} : { zoneKey }) });
-    scrollToTop();
-  };
+    document.addEventListener("keydown",shortcut);
+    return () => document.removeEventListener("keydown",shortcut);
+  });
 
-  // Crumbs / chrome content depends on view
-  const inBed = view.name === "bed" || (view.name === "plant" && !calendarPlantReturn && !wateringPlantReturn && !housePlantReturn && !journalPlantReturn);
-  const inFrontBed = inBed && isFrontZone(view.zoneKey);
-  const breadcrumb = inBed ? Z[view.zoneKey].title : null;
-  const inCalendar = view.name === "calendar" || (view.name === "plant" && calendarPlantReturn);
-  const inWatering = view.name === "watering" || (view.name === "plant" && wateringPlantReturn);
-  const inHouse = view.name === "houseplan" || (view.name === "plant" && housePlantReturn);
-  const inJournal = view.name === "journal" || (view.name === "plant" && journalPlantReturn);
-
+  const openZone = zoneKey => {
+    if (zones[zoneKey]?.environment === "indoor") navigate({name:"houseplan"});
+    else navigate({ name:"bed", zoneKey }, { fromBed:view.name === "bed", fromPlan:plan });
+  };
+  function openPlant({ zoneKey = view.zoneKey, plantIndex, plantId, plantName, fromHousePlan }) {
+    const group = window.OAK.PLANTS[zones[zoneKey]?.plantKey] || [];
+    const id = plantId || group[plantIndex]?.id || group.find(p => p.name === plantName)?.id;
+    if (!window.OAK.PLANT_BY_ID[id]) return;
+    navigate({name:"plant", plantId:id}, {
+      fromBed:view.name === "bed", calendarPlantReturn:view.name === "calendar",
+      wateringPlantReturn:view.name === "watering", journalPlantReturn:view.name === "journal",
+      housePlantReturn:!!fromHousePlan, indexPlantReturn:view.name === "plants"
+    });
+  }
+  function closePlant() {
+    if (origin.fromBed || calendarPlantReturn || wateringPlantReturn || journalPlantReturn || housePlantReturn || indexPlantReturn) {
+      history.back();
+    } else if (plantSource === "houseplan") navigate({name:"houseplan"});
+    else openZone(view.zoneKey);
+  }
+  const sourceLabel = {calendar:"seasonal calendar", watering:"watering guide", houseplan:"house plants", journal:"garden journal", plants:"plant index", bed:zones[view.zoneKey]?.title};
+  const group = window.OAK.PLANTS[zones[view.zoneKey]?.plantKey] || [];
+  const offset = group.indexOf(currentPlant);
   return (
     <div className="app-root" data-palette={palette}>
       <div id="app-content">
-      <header className="chrome">
-        <div className="brand">
-          <span className="crest">Oak Lodge</span>
-          <span className="sub">— a garden &amp; houseplant notebook</span>
-        </div>
-        <nav className="crumb-bar" aria-label="Garden journal">
-          <button
-            className="ghostbtn"
-            aria-pressed={view.name === "plan" || (inBed && !inFrontBed)}
-            onClick={() => { setCalendarPlantReturn(false); setWateringPlantReturn(false); setHousePlantReturn(false); setJournalPlantReturn(false); setView({ name: "plan" }); scrollToTop(); }}
-          >
-            Back Garden
-          </button>
-          <button
-            className="ghostbtn"
-            aria-pressed={inHouse}
-            onClick={() => { setCalendarPlantReturn(false); setWateringPlantReturn(false); setHousePlantReturn(false); setJournalPlantReturn(false); setView({ name: "houseplan" }); scrollToTop(); }}
-          >
-            House Plants
-          </button>
-          <button
-            className="ghostbtn"
-            aria-pressed={view.name === "frontplan" || inFrontBed}
-            onClick={() => { setCalendarPlantReturn(false); setWateringPlantReturn(false); setHousePlantReturn(false); setJournalPlantReturn(false); setView({ name: "frontplan" }); scrollToTop(); }}
-          >
-            Front Garden
-          </button>
-          <button
-            className="ghostbtn"
-            aria-pressed={inJournal}
-            onClick={goJournal}
-          >
-            Garden journal
-          </button>
-          <button
-            className="ghostbtn"
-            aria-pressed={inCalendar}
-            onClick={goCalendar}
-          >
-            Seasonal calendar
-          </button>
-          <button
-            className="ghostbtn"
-            aria-pressed={inWatering}
-            onClick={goWatering}
-          >
-            Watering guide
-          </button>
-          {inBed && (
-            <>
-              <span className="t-mono" style={{ opacity: 0.5, padding: "0 6px" }}>›</span>
-              <span className="t-mono" style={{ color: "var(--ink)" }}>{breadcrumb}</span>
-            </>
-          )}
-        </nav>
-        <PaletteSwitcher active={palette} onChange={setPalette} />
-        <div className="t-mono journal-count">
-          {Object.keys(window.OAK.PLANT_BY_ID || {}).length} plants
-        </div>
-      </header>
-
-      <main className="paper-main">
-        <div className="sheet sheet-page">
-          {view.name === "plan" && (
-            <GardenPlan onOpenZone={openZone} dark={dark} />
-          )}
-          {view.name === "frontplan" && (
-            <FrontGardenPlan onOpenZone={openZone} dark={dark} />
-          )}
-          {view.name === "houseplan" && (
-            <HousePlan onOpenPlant={openPlant} dark={dark} />
-          )}
-          {!fullPageProfile && inJournal && (
-            <GardenJournal
-              onOpenPlant={openPlantFromJournal}
-              onOpenZone={openJournalZone}
-              onOpenLightbox={(ph) => setLightbox(ph)}
-            />
-          )}
-          {!fullPageProfile && (view.name === "calendar" || (view.name === "plant" && calendarPlantReturn)) && (
-            <SeasonalCalendar
-              activeIndex={calendarMonth}
-              onMonthChange={setCalendarMonth}
-              onOpenPlant={openPlantFromCalendar}
-            />
-          )}
-          {!fullPageProfile && inWatering && (
-            <WateringGuide
-              onOpenPlant={openPlantFromWatering}
-            />
-          )}
-          {!fullPageProfile && (view.name === "bed" || (view.name === "plant" && !calendarPlantReturn && !wateringPlantReturn && !housePlantReturn && !journalPlantReturn)) && (
-            <BedDetail
-              key={view.zoneKey}
-              zoneKey={view.zoneKey}
-              dark={dark}
-              onBack={goPlanFromBed}
-              onOpenZone={openZone}
-              onOpenPlant={openPlant}
-              onOpenLightbox={(ph) => setLightbox(ph)}
-            />
-          )}
-          {fullPageProfile && (
-            <PlantProfile
-              plant={currentPlant}
-              zoneTitle={Z[view.zoneKey].title}
-              backLabel={calendarPlantReturn ? "seasonal calendar" : wateringPlantReturn ? "watering guide" : housePlantReturn ? "house plants" : journalPlantReturn ? "garden journal" : Z[view.zoneKey].title}
-              plantKey={Z[view.zoneKey].plantKey}
-              onBack={closePlant}
-              onOpenLightbox={(ph) => setLightbox(ph)}
-            />
-          )}
-        </div>
-      </main>
-
-      </div>
-
-      {view.name === "plant" && currentPlant && !fullPageProfile && (
-        <PlantCard
-          plant={currentPlant}
-          zoneTitle={Z[view.zoneKey].title}
-          plantKey={Z[view.zoneKey].plantKey}
-          onClose={closePlant}
-          onPrev={
-            currentPlantIndex > 0
-              ? () => openPlant({ zoneKey: view.zoneKey, plantIndex: currentPlantIndex - 1 })
-              : null
-          }
-          onNext={
-            currentPlantIndex >= 0 && currentPlantIndex < plantList.length - 1
-              ? () => openPlant({ zoneKey: view.zoneKey, plantIndex: currentPlantIndex + 1 })
-              : null
-          }
-        />
-      )}
-
-      {lightbox && (
-        <AccessibleModal
-          className="lightbox"
-          panelClassName="lightbox-panel"
-          onClose={() => setLightbox(null)}
-          ariaLabel={lightbox.caption || "Garden photograph"}
-          initialFocusRef={lightboxCloseRef}
-          backgroundId="app-content"
-          zIndex={1000}
-        >
-          <PhotoOrFallback src={lightbox.src} caption={lightbox.caption} interactive={false} />
-          <div className="t-hand" style={{
-            position: "absolute", bottom: 28, left: 0, right: 0, textAlign: "center",
-            color: "var(--paper)", fontSize: 24
-          }}>
-            {lightbox.caption}
+        <button className="skip-main" onClick={() => main.current.focus()}>Skip to content</button>
+        <NotebookHeader planName={plan ? view.name : view.zoneKey ? areaForZone(view.zoneKey) : "plan"} section={activeTab} palette={palette} setPalette={setPalette} navigate={navigate}/>
+        <main ref={main} tabIndex={-1} className={"paper-main" + (plan ? " plan-main" : "")}>
+          <div className="sheet sheet-page">
+            {plan && <PlanHeader active={view.name} navigate={navigate}/>}
+            {view.name === "plan" && <GardenPlan onOpenZone={openZone} dark={dark}/>}
+            {view.name === "frontplan" && <FrontGardenPlan onOpenZone={openZone} dark={dark}/>}
+            {view.name === "houseplan" && <HousePlan onOpenPlant={openPlant} dark={dark}/>}
+            {plan && <NotebookLinks navigate={navigate}/>}
+            {view.name === "plants" && <PlantIndex view={view} onChange={refine} onOpenPlant={openPlant} onOpenZone={openZone}/>}
+            {view.name === "journal" && <GardenJournal view={view} onChange={refine} onOpenPlant={openPlant} onOpenZone={openZone} onOpenLightbox={openPhoto}/>}
+            {view.name === "calendar" && <SeasonalCalendar activeIndex={calendarMonth} onMonthChange={month => refine({month})} onOpenPlant={openPlant}/>}
+            {view.name === "watering" && <WateringGuide onOpenPlant={openPlant}/>}
+            {view.name === "bed" && <BedDetail key={view.zoneKey} zoneKey={view.zoneKey} dark={dark}
+              onBack={() => origin.fromPlan ? history.back() : navigate({name:areaForZone(view.zoneKey)})}
+              onOpenZone={openZone} onOpenPlant={openPlant} onOpenLightbox={openPhoto}/>}
+            {currentPlant?.profile && <PlantProfile key={currentPlant.id} plant={currentPlant}
+              zoneTitle={zones[view.zoneKey].title} plantKey={zones[view.zoneKey].plantKey}
+              backLabel={sourceLabel[plantSource]} onBack={closePlant} onOpenLightbox={openPhoto}
+              onLocation={plantSource === "bed" || plantSource === "houseplan" ? null : () => openZone(view.zoneKey)}/>}
           </div>
-          <button ref={lightboxCloseRef} className="ghostbtn" style={{
-            position: "absolute", top: 22, right: 22, color: "var(--paper)", borderColor: "rgba(255,255,255,0.4)"
-          }} onClick={() => setLightbox(null)}>close ✕</button>
-        </AccessibleModal>
-      )}
-
-      <style>{`
-        .app-root { min-height: 100vh; }
-        .crumb-bar {
-          display: flex; align-items: center; gap: 4px;
-          flex: 2; justify-content: center;
-        }
-        .journal-count { opacity: 0.75; white-space: nowrap; }
-        @media (max-width: 900px) {
-          .journal-count { display: none; }
-        }
-        @media (max-width: 980px) {
-          .chrome { flex-wrap: wrap; gap: 6px; }
-          .crumb-bar { order: 3; flex: 1 0 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px; }
-        }
-        @media (max-width: 700px) {
-          .chrome { padding: 10px 14px; }
-          .chrome .brand .sub { display: none; }
-        }
-        .paper-main {
-          padding: 28px clamp(14px, 4vw, 56px) 60px;
-          max-width: 1240px;
-          margin: 0 auto;
-        }
-        .sheet-page {
-          padding: 22px clamp(14px, 3vw, 28px);
-          min-height: 60vh;
-          border-radius: 1px;
-        }
-
-      `}</style>
+        </main>
+      </div>
+      {currentPlant && !currentPlant.profile && <PlantCard plant={currentPlant} zoneTitle={zones[view.zoneKey].title}
+        plantKey={zones[view.zoneKey].plantKey} onClose={closePlant}
+        onPrev={offset > 0 ? () => navigate({name:"plant",plantId:group[offset-1].id}, origin) : null}
+        onNext={offset < group.length-1 ? () => navigate({name:"plant",plantId:group[offset+1].id}, origin) : null}/>}
+      {lightbox && <PhotoLightbox photo={lightbox} onClose={() => history.back()}/>}
     </div>
   );
 }
-
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);

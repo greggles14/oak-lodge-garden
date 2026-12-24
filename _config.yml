@@ -1,5 +1,7 @@
 # Keep working files outside the public Pages build.
 exclude:
+  - "images/*.[jJ][pP][gG]"
+  - "images/*.[jJ][pP][eE][gG]"
   - "images/*.[hH][eE][iI][cC]"
   - "images/*.[hH][eE][iI][fF]"
   - "images/july-stone-bed-source"

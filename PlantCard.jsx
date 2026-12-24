@@ -78,7 +78,7 @@ function PlantCard({ plant, zoneTitle, plantKey, onClose, onPrev, onNext }) {
     const image = event.currentTarget;
     if (image.dataset.originalFallback === "true") return;
     image.dataset.originalFallback = "true";
-    image.src = original;
+    image.src = window.OAK.displayFor(original);
   };
 
   return (
@@ -290,7 +290,7 @@ function PlantCard({ plant, zoneTitle, plantKey, onClose, onPrev, onNext }) {
           zIndex={900}
         >
           <img
-            src={journalLightbox.src}
+            src={window.OAK.displayFor(journalLightbox.src)}
             alt={journalLightbox.caption}
             className="pc-journal-lb-img"
             decoding="async"

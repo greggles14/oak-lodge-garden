@@ -4,6 +4,7 @@
 // measurements are deliberately not reproduced.
 
 function HousePlan({ onOpenPlant, dark }) {
+  const [expanded, setExpanded] = React.useState(false);
   const ZONES = window.OAK.ZONES;
   const indoorEntries = Object.entries(ZONES).filter(([, zone]) => zone.environment === "indoor");
   const groundEntries = indoorEntries.filter(([, zone]) => zone.marker && zone.marker.floor === "ground");
@@ -61,18 +62,6 @@ function HousePlan({ onOpenPlant, dark }) {
 
   return (
     <div className="house-plan fade-in">
-      <header className="house-plan-head">
-        <div>
-          <div className="t-stamp">Oak Lodge · plants under glass</div>
-          <h1 className="t-display">The plants inside, drawn room by room</h1>
-          <p className="t-hand">both floors together · tap any pot to open its portrait ·</p>
-        </div>
-        <div className="house-plan-note">
-          <div className="stamp">House folio · 01</div>
-          <div className="t-mono">{indoorEntries.length} indoor {indoorEntries.length === 1 ? "specimen" : "specimens"}<br />redrawn july 2026</div>
-        </div>
-      </header>
-
       <div className="house-floors">
         <section className="house-floor-card house-ground" aria-labelledby="ground-floor-heading">
           <header>
@@ -82,6 +71,7 @@ function HousePlan({ onOpenPlant, dark }) {
             </div>
             <span className="t-mono">{groundEntries.length} {groundEntries.length === 1 ? "specimen" : "specimens"}</span>
           </header>
+          <div className="house-overview" id="house-overview" data-expanded={expanded}>
           <div className="house-floor-canvas">
             <svg viewBox="0 0 1300 620" role="img" aria-labelledby="ground-plan-title ground-plan-desc">
               <title id="ground-plan-title">Ground-floor plan of Oak Lodge</title>
@@ -181,21 +171,31 @@ function HousePlan({ onOpenPlant, dark }) {
                 <path d="M720 460 A38 38 0 0 1 758 422" />
               </g>
 
-              <text x="62" y="570" className="house-margin-note" fill="var(--pencil)">clean tracing of the supplied plan · room shapes and split levels retained</text>
+              <text x="62" y="570" className="house-margin-note" fill="var(--pencil)">ground floor · split level</text>
             </svg>
             {groundEntries.map((entry) => renderMarker(entry, 1300, 620))}
           </div>
-          <p className="house-map-hint t-hand">Swipe sideways across the plan to reach every pot.</p>
+          </div>
+          <div className="house-tools">
+            <button className="inkbtn" aria-controls="house-overview" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? "− Fit plan" : "+ Enlarge plan"}
+            </button>
+            <button className="inkbtn" onClick={() => {
+              const title = document.getElementById("house-ledger-heading");
+              title.focus({preventScroll:true});
+              title.scrollIntoView();
+            }}>Plant list ↓</button>
+          </div>
         </section>
 
-        <section className="house-floor-card house-first" aria-labelledby="first-floor-heading">
-          <header>
+        <details className="house-floor-card house-first" open={firstEntries.length > 0}>
+          <summary>
             <div>
               <div className="t-stamp">Plan ii.</div>
               <h2 id="first-floor-heading" className="t-display">First floor</h2>
             </div>
             <span className="t-mono">{firstEntries.length} {firstEntries.length === 1 ? "specimen" : "specimens"}</span>
-          </header>
+          </summary>
           <div className="house-floor-canvas">
             <svg viewBox="0 0 480 260" role="img" aria-labelledby="first-plan-title first-plan-desc">
               <title id="first-plan-title">First-floor plan of Oak Lodge</title>
@@ -225,25 +225,23 @@ function HousePlan({ onOpenPlant, dark }) {
               <g filter="url(#house-first-rough-soft)" fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round">
                 <path d="M118 42 H190 M245 42 H315" />
               </g>
-              <text x="240" y="242" textAnchor="middle" className="house-margin-note" fill="var(--pencil)">no indoor specimens recorded here yet</text>
+              {!firstEntries.length && <text x="240" y="242" textAnchor="middle" className="house-margin-note" fill="var(--pencil)">no indoor specimens recorded here yet</text>}
             </svg>
             {firstEntries.map((entry) => renderMarker(entry, 480, 260))}
           </div>
-        </section>
+        </details>
       </div>
 
       <section className="house-ledger" aria-labelledby="house-ledger-heading">
         <div className="t-stamp">Indoor specimen ledger</div>
-        <h2 id="house-ledger-heading" className="t-display">Plants recorded in the house</h2>
+        <h2 id="house-ledger-heading" tabIndex="-1" className="t-display">Plants recorded in the house</h2>
         <div className="house-ledger-list">
           {indoorEntries.map(([zoneKey, zone]) => {
             const plant = (window.OAK.PLANTS[zone.plantKey] || [])[0];
-            const journal = (window.OAK.PLANT_PHOTOS_BY_ID || {})[plant.id] || [];
-            const photo = journal[0] && journal[0].photos && journal[0].photos[0];
             return (
               <button key={zoneKey} className="house-ledger-row" onClick={() => openSpecimen(zoneKey)}>
                 <span className="house-ledger-photo">
-                  {photo ? <img src={window.OAK.thumbnailFor(photo.src)} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">⌁</span>}
+                  <NotebookThumb src={plantPortrait(plant)}/>
                 </span>
                 <span>
                   <strong className="t-display">{plant.name}</strong>
@@ -259,22 +257,8 @@ function HousePlan({ onOpenPlant, dark }) {
 
       <style>{`
         .house-plan { padding: 4px 4px 40px; color: var(--ink); }
-        .house-plan-head {
-          display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: start;
-          padding: 4px 2px 24px; border-bottom: 1px dashed var(--hairline);
-        }
-        .house-plan-head h1 {
-          max-width: 17ch; margin: 7px 0 4px; font-size: clamp(34px, 5vw, 60px);
-          line-height: 1.02; text-wrap: balance;
-        }
-        .house-plan-head p { margin: 8px 0 0; color: var(--pencil); font-size: 22px; }
-        .house-plan-note {
-          min-width: 190px; padding: 14px 16px; border: 1px dashed var(--hairline);
-          background: color-mix(in oklab, var(--paper) 92%, var(--paper-deep) 8%);
-        }
-        .house-plan-note .t-mono { margin-top: 10px; line-height: 1.5; }
         .house-floors {
-          display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.85fr);
+          display: grid; grid-template-columns: minmax(0, 1fr);
           gap: clamp(18px, 3vw, 34px); align-items: start; padding: 30px 0;
         }
         .house-floor-card {
@@ -287,7 +271,22 @@ function HousePlan({ onOpenPlant, dark }) {
           background: color-mix(in oklab, var(--tape) 74%, transparent);
           transform: rotate(-2deg); opacity: 0.75;
         }
-        .house-first { transform: rotate(0.35deg); }
+        .house-first { padding-block:6px; }
+        .house-first:not([open])::before { display:none; }
+        .house-first summary { display:flex; align-items:center; gap:12px; min-height:48px; }
+        .house-first summary::after { content:"+"; font:24px var(--serif); }
+        .house-first[open] summary::after { content:"−"; }
+        .house-first summary .t-stamp { display:none; }
+        .house-first summary h2 { font-size:24px; }
+        .house-first summary .t-mono { margin-left:auto; }
+        .house-first .house-floor-canvas { max-width:540px; margin:auto; }
+        .house-overview { overflow:auto; }
+        .house-overview[data-expanded=true] { max-height:65vh; }
+        .house-overview[data-expanded=true] .house-floor-canvas { min-width:1300px; }
+        .house-tools { display:flex; justify-content:space-between; border-top:1px dotted var(--rule); }
+        .house-tools button { color:var(--forest); }
+        .house-overview[data-expanded=false] .house-pot-marker { width:min(4.4%,44px); height:auto; aspect-ratio:1; }
+        .house-overview[data-expanded=false] .house-pot-marker svg { width:85%; height:auto; }
         .house-floor-card > header {
           display: flex; align-items: end; justify-content: space-between; gap: 16px;
           padding: 5px 4px 12px; border-bottom: 1px dotted var(--hairline);
@@ -295,7 +294,6 @@ function HousePlan({ onOpenPlant, dark }) {
         .house-floor-card h2 { margin: 2px 0 0; font-size: clamp(28px, 3.5vw, 42px); font-weight: 400; }
         .house-floor-card > header > .t-mono { opacity: 0.65; padding-bottom: 5px; }
         .house-floor-canvas { position: relative; width: 100%; }
-        .house-map-hint { display: none; }
         .house-floor-canvas > svg { display: block; width: 100%; height: auto; }
         .house-room-labels {
           font-family: var(--hand); font-size: 19px; opacity: 0.8;
@@ -303,17 +301,17 @@ function HousePlan({ onOpenPlant, dark }) {
         .house-ground .house-room-labels { font-size: 26px; }
         .house-small-room-label { font-size: 15px; }
         .house-direction-labels {
-          font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+          font-family: var(--type); font-size: 10px; text-transform: uppercase;
           letter-spacing: 0.08em; opacity: 0.75;
         }
         .house-margin-note { font-family: var(--hand); font-size: 16px; }
         .house-pot-marker {
-          position: absolute; z-index: 3; width: 50px; height: 56px; padding: 0;
+          position: absolute; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
           transform: translate(-50%, -54%); border: 0; background: transparent;
           color: var(--ink); cursor: pointer; overflow: visible;
         }
         .house-pot-marker > svg {
-          display: block; width: 48px; height: 55px;
+          display: block; width: 32px; height: 37px;
           filter: drop-shadow(0 2px 1px color-mix(in oklab, var(--ink) 25%, transparent));
           transition: transform 150ms ease;
         }
@@ -329,6 +327,7 @@ function HousePlan({ onOpenPlant, dark }) {
           font-family: var(--hand); font-size: 17px; line-height: 1; color: var(--ink);
           opacity: 0; pointer-events: none; transition: opacity 140ms ease;
         }
+        .house-pot-marker:is(:hover,:focus-visible) { z-index: 5; }
         .house-pot-marker:hover .house-pot-tag, .house-pot-marker:focus-visible .house-pot-tag { opacity: 1; }
         .house-ledger {
           margin-top: 4px; padding: 24px 4px 4px; border-top: 1px dashed var(--hairline);
@@ -355,15 +354,12 @@ function HousePlan({ onOpenPlant, dark }) {
         .house-ledger-arrow { font-family: var(--hand); font-size: 28px; color: var(--accent); }
         @media (max-width: 900px) {
           .house-floors { grid-template-columns: 1fr; }
-          .house-first { width: min(100%, 620px); justify-self: center; }
+          .house-floors { padding-top:12px; }
         }
         @media (max-width: 620px) {
-          .house-plan-head { grid-template-columns: 1fr; }
-          .house-plan-note { display: none; }
           .house-floor-card { padding: 10px; }
-          .house-ground { overflow-x: auto; }
-          .house-ground .house-floor-canvas { min-width: 960px; }
-          .house-map-hint { display: block; width: 300px; margin: 8px 0 2px; color: var(--pencil); }
+
+          .house-tools button { padding:0; font-size:19px; }
           .house-room-labels { font-size: 22px; }
           .house-ground .house-room-labels { font-size: 30px; }
           .house-pot-marker {

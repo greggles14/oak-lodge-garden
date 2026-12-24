@@ -8,7 +8,34 @@ const {
   useState: useState_WG,
 } = React;
 
-const WG_WEATHER_CACHE_KEY = "oak-watering-weather-v1";
+const WG_WEATHER_CACHE_KEY = "oak-watering-weather-v2";
+const WG_PROGRESS_KEY = "oak-watering-checks-v1";
+const WG_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+// Keep the route and open notes in place when the app swaps in a plant page.
+let wgView = { area: "all", query: "", sort: "zone", direction: "asc" };
+let wgProgressInMemory = null;
+const wgOpenNotes = new Set();
+function wgDisclosure(key) {
+  return {
+    open: wgOpenNotes.has(key),
+    onToggle: (event) => {
+      if (event.currentTarget.open) wgOpenNotes.add(key);
+      else wgOpenNotes.delete(key);
+    },
+  };
+}
+
+function wgReadChecks(date) {
+  if (wgProgressInMemory?.date === date) return { ...wgProgressInMemory, saved: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(WG_PROGRESS_KEY) || "null");
+    const ids = saved?.date === date && Array.isArray(saved.ids) ? saved.ids : [];
+    return { date, ids, saved: true };
+  } catch {
+    return { date, ids: [], saved: false };
+  }
+}
 const WG_ROUTE_GROUPS = [
   { id: "back", eyebrow: "First round", title: "Back Garden", note: "Pots and baskets first, then the beds." },
   { id: "front", eyebrow: "Next stop", title: "Front Garden", note: "The front pot leads, followed by borders and trees." },
@@ -16,17 +43,31 @@ const WG_ROUTE_GROUPS = [
 ];
 
 function wgGetScheduleContext() {
+  // A calendar day in Bromsgrove, even when the reader is away. UTC arithmetic
+  // on this civil date keeps alternate Sundays stable across BST and New Year.
   const now = new Date();
-  const day = now.getDay(); // 0 Sun .. 6 Sat
-  const todayIndex = day === 0 ? 6 : day - 1;
-  const mondayOffset = day === 0 ? -6 : 1 - day;
-  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
-  const epoch = new Date(monday.getFullYear(), 0, 1);
-  const diffDays = Math.floor((monday - epoch) / 86400000);
+  const timeZone = window.OAK.WATER_GUIDE_CONFIG.location.timezone;
+  const date = now.toLocaleDateString("sv-SE", { timeZone });
+  const day = new Date(date + "T00:00:00Z");
+  const weeks = Math.floor((day - Date.UTC(2026, 0, 5)) / (7 * 86400000));
   return {
-    todayIndex,
-    fortnightOn: Math.floor(diffDays / 7) % 2 === 0,
-    dateLabel: now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }),
+    date,
+    todayIndex: (day.getUTCDay() + 6) % 7,
+    fortnightOn: weeks % 2 === 0,
+    dateLabel: now.toLocaleDateString("en-GB", { timeZone, weekday: "long", day: "numeric", month: "long" }),
+  };
+}
+
+// The three pots inside Bed 5 share its map zone but have separate root balls.
+// Use the current group, never the plant's ID (which can reflect an old home).
+function wgPlacement(zoneKey, zone, plant) {
+  const pot = zoneKey === "bed5" && /^(?:Bed 5 )?(big|medium|little) pot\b/i.exec(plant.group || "");
+  const isPot = !!(pot || zone.isPot || zoneKey === "frontPots" || zoneKey === "frontStone");
+  return {
+    areaId: pot ? "bed5-" + pot[1].toLowerCase() + "-pot" : zoneKey,
+    zoneTitle: pot ? zone.title + " · " + pot[1].toLowerCase() + " pot" : zone.title,
+    isPot,
+    contextLabel: zone.environment === "indoor" ? "houseplant" : isPot ? "container" : "bed",
   };
 }
 
@@ -54,7 +95,7 @@ function wgBuildWeatherUrl(config) {
     current: "temperature_2m,weather_code,wind_speed_10m",
     hourly: "temperature_2m,precipitation,precipitation_probability,wind_gusts_10m",
     past_hours: "48",
-    forecast_hours: "24",
+    forecast_hours: "25",
     timezone: config.location.timezone,
     timeformat: "unixtime",
   });
@@ -80,33 +121,47 @@ function wgSummariseWeather(payload) {
     throw new Error("Weather response had mismatched time series");
   }
 
-  const nowSeconds = Number(current.time) || Math.floor(Date.now() / 1000);
-  const recentStart = nowSeconds - (48 * 60 * 60);
-  const forecastEnd = nowSeconds + (24 * 60 * 60);
+  const nowSeconds = current.time;
+  const age = Date.now() - nowSeconds * 1000;
+  if (![nowSeconds, current.weather_code, current.temperature_2m].every(Number.isFinite)
+      || age > 3600000 || age < -900000) {
+    throw new Error("Invalid or out-of-date weather");
+  }
   let recentRainMm = 0;
   let forecastRainMm = 0;
   let forecastRainProbability = 0;
-  let maxTempC = Number(current.temperature_2m);
-  let maxGustKph = Number(current.wind_speed_10m) || 0;
+  let maxTempC = current.temperature_2m;
+  let maxGustKph = 0;
+  let recentHours = 0;
+  let forecastHours = 0;
 
-  hourly.time.forEach((time, index) => {
-    const timestamp = Number(time);
-    const rain = Number(hourly.precipitation[index]) || 0;
-    if (timestamp >= recentStart && timestamp <= nowSeconds) recentRainMm += rain;
-    if (timestamp > nowSeconds && timestamp <= forecastEnd) {
-      forecastRainMm += rain;
-      forecastRainProbability = Math.max(
-        forecastRainProbability,
-        Number(hourly.precipitation_probability[index]) || 0
-      );
-      maxTempC = Math.max(maxTempC, Number(hourly.temperature_2m[index]) || -Infinity);
-      maxGustKph = Math.max(maxGustKph, Number(hourly.wind_gusts_10m[index]) || 0);
+  // Hourly rain is an accumulation. Count each completed interval once.
+  hourly.time.forEach((timestamp, index) => {
+    if (!Number.isFinite(timestamp) || (index && timestamp - hourly.time[index - 1] !== 3600)) {
+      throw new Error("Invalid hourly times");
     }
+    const hoursAhead = (timestamp - nowSeconds) / 3600;
+    if (hoursAhead <= -48 || hoursAhead > 24) return;
+    const rain = hourly.precipitation[index];
+    if (!Number.isFinite(rain) || rain < 0) throw new Error("Missing rain data");
+    if (hoursAhead <= 0) {
+      recentHours++;
+      recentRainMm += rain;
+      return;
+    }
+    const probability = hourly.precipitation_probability[index];
+    const temperature = hourly.temperature_2m[index];
+    const gust = hourly.wind_gusts_10m[index];
+    if (![probability, temperature, gust].every(Number.isFinite)
+        || probability < 0 || probability > 100 || gust < 0) throw new Error("Incomplete forecast");
+    forecastHours++;
+    forecastRainMm += rain;
+    forecastRainProbability = Math.max(forecastRainProbability, probability);
+    maxTempC = Math.max(maxTempC, temperature);
+    maxGustKph = Math.max(maxGustKph, gust);
   });
 
-  if (![recentRainMm, forecastRainMm, forecastRainProbability, maxTempC, maxGustKph].every(Number.isFinite)) {
-    throw new Error("Weather response contained invalid values");
-  }
+  if (recentHours !== 48 || forecastHours !== 24) throw new Error("Incomplete weather window");
 
   return {
     currentTempC: Number(current.temperature_2m),
@@ -124,7 +179,12 @@ function wgReadWeatherCache(config) {
   try {
     const cached = JSON.parse(sessionStorage.getItem(WG_WEATHER_CACHE_KEY) || "null");
     if (!cached || !cached.savedAt || !cached.data) return null;
-    if (Date.now() - cached.savedAt > config.weather.cacheMinutes * 60000) return null;
+    const age = Date.now() - cached.savedAt;
+    const data = cached.data;
+    if (!Number.isFinite(age) || age < 0 || age > config.weather.cacheMinutes * 60000
+        || ![data.currentTempC, data.weatherCode, data.maxTempC, data.recentRainMm, data.forecastRainMm,
+             data.forecastRainProbability, data.maxGustKph, data.observedAt].every(Number.isFinite)
+        || Date.now() - data.observedAt > 3600000 || data.observedAt - Date.now() > 900000) return null;
     return cached.data;
   } catch {
     return null;
@@ -171,12 +231,64 @@ function WateringGuide({ onOpenPlant }) {
   const POT_WATER_SIGNS = window.OAK.POT_WATER_SIGNS || {};
   const CONFIG = window.OAK.WATER_GUIDE_CONFIG;
 
-  const schedule = useMemo_WG(() => wgGetScheduleContext(), []);
-  const [weatherState, setWeatherState] = useState_WG({ status: "loading", data: null });
+  const [schedule, setSchedule] = useState_WG(wgGetScheduleContext);
+  const [checks, setChecks] = useState_WG(() => wgReadChecks(schedule.date));
+  const [weatherState, setWeatherState] = useState_WG(() => {
+    const data = wgReadWeatherCache(CONFIG);
+    return { status: data ? "success" : "loading", data };
+  });
   const [weatherAttempt, setWeatherAttempt] = useState_WG(0);
-  const [plantFilter, setPlantFilter] = useState_WG("");
-  const [sortKey, setSortKey] = useState_WG("zone");
-  const [sortDir, setSortDir] = useState_WG("asc");
+  const [{ area, query: plantFilter, sort: sortKey, direction: sortDir }, setView] = useState_WG(wgView);
+  const updateView = (changes) => {
+    wgView = { ...wgView, ...changes };
+    setView(wgView);
+  };
+
+  const toggleCheck = (areaId) => {
+    const current = wgGetScheduleContext();
+    if (current.date !== schedule.date) {
+      setSchedule(current);
+      setChecks(wgReadChecks(current.date));
+      return;
+    }
+    const ids = checks.ids.includes(areaId) ? checks.ids.filter((id) => id !== areaId) : [...checks.ids, areaId];
+    const progress = { date: schedule.date, ids };
+    try {
+      localStorage.setItem(WG_PROGRESS_KEY, JSON.stringify(progress));
+      wgProgressInMemory = null;
+      setChecks({ ...progress, saved: true });
+    } catch {
+      wgProgressInMemory = progress;
+      setChecks({ ...progress, saved: false });
+    }
+  };
+
+  useEffect_WG(() => {
+    const refresh = () => {
+      if (document.hidden) return;
+      const current = wgGetScheduleContext();
+      if (current.date !== schedule.date) {
+        setSchedule(current);
+        setChecks(wgReadChecks(current.date));
+      } else if (weatherState.data && Date.now() - weatherState.data.observedAt > 3600000) {
+        setWeatherAttempt((n) => n + 1);
+      }
+    };
+    const syncChecks = (event) => {
+      if (event.key === WG_PROGRESS_KEY || event.key === null) {
+        wgProgressInMemory = null;
+        setChecks(wgReadChecks(schedule.date));
+      }
+    };
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("storage", syncChecks);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("storage", syncChecks);
+    };
+  }, [schedule.date, weatherState]);
 
   useEffect_WG(() => {
     let active = true;
@@ -188,6 +300,7 @@ function WateringGuide({ onOpenPlant }) {
     }
 
     setWeatherState({ status: "loading", data: null });
+    const timeout = setTimeout(() => controller.abort(), 8000);
     fetch(wgBuildWeatherUrl(CONFIG), { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Weather service returned " + response.status);
@@ -198,16 +311,17 @@ function WateringGuide({ onOpenPlant }) {
         wgWriteWeatherCache(data);
         if (active) setWeatherState({ status: "success", data, cached: false });
       })
-      .catch((error) => {
-        if (error && error.name === "AbortError") return;
+      .catch(() => {
         if (active) setWeatherState({ status: "error", data: null });
-      });
+      })
+      .finally(() => clearTimeout(timeout));
 
     return () => {
+      clearTimeout(timeout);
       active = false;
       controller.abort();
     };
-  }, [weatherAttempt]);
+  }, [weatherAttempt, schedule.date]);
 
   const retryWeather = useCallback_WG(() => {
     try { sessionStorage.removeItem(WG_WEATHER_CACHE_KEY); } catch {}
@@ -218,91 +332,73 @@ function WateringGuide({ onOpenPlant }) {
     return wgClassifyWeather(weatherState.status === "success" ? weatherState.data : null, CONFIG);
   }, [weatherState]);
 
-  const allPlants = useMemo_WG(() => {
-    const items = [];
-    Object.keys(ZONES).forEach((zoneKey) => {
-      const zone = ZONES[zoneKey];
-      Object.values(PLANT_BY_ID)
-        .filter((record) => record.zoneKey === zoneKey)
-        .forEach((record) => {
-          const band = WATER_BANDS_BY_ID[record.plant.id];
-          if (!band) return;
-          items.push({
-            zoneKey,
-            zoneTitle: zone.environment === "indoor" ? `${zone.floor} · ${zone.room}` : zone.title,
-            plantName: record.plant.name,
-            plantId: record.plant.id,
-            plant: record.plant,
-            band,
-            isPot: !!zone.isPot,
-            isIndoor: zone.environment === "indoor",
-            contextLabel: zone.environment === "indoor" ? "houseplant" : zone.isPot ? "container" : "bed",
-          });
-        });
-    });
-    return items.sort((a, b) =>
-      a.zoneTitle.localeCompare(b.zoneTitle) || b.band - a.band || a.plantName.localeCompare(b.plantName)
-    );
-  }, []);
+  const allPlants = useMemo_WG(() => Object.values(PLANT_BY_ID).map(({ zoneKey, plant }) => {
+    const zone = ZONES[zoneKey];
+    return {
+      zoneKey,
+      ...wgPlacement(zoneKey, zone, plant),
+      routeGroup: wgRouteGroup(zoneKey, zone),
+      plantName: plant.name,
+      plantId: plant.id,
+      plant,
+      band: WATER_BANDS_BY_ID[plant.id],
+      isIndoor: zone.environment === "indoor",
+    };
+  }).filter((item) => BAND_INFO[item.band]).sort((a, b) =>
+    a.zoneTitle.localeCompare(b.zoneTitle) || b.band - a.band || a.plantName.localeCompare(b.plantName)
+  ), []);
 
   const zoneRows = useMemo_WG(() => {
+    const areas = new Map();
+    for (const item of allPlants) {
+      if (!areas.has(item.areaId)) areas.set(item.areaId, []);
+      areas.get(item.areaId).push(item);
+    }
     const rows = [];
-    Object.keys(ZONES).forEach((zoneKey) => {
+    for (const [areaId, plants] of areas) {
+      const { zoneKey, zoneTitle, isIndoor, isPot } = plants[0];
       const zone = ZONES[zoneKey];
-      const plants = allPlants.filter((item) => item.zoneKey === zoneKey);
-      if (!plants.length) return;
-
       const maxBand = Math.max(...plants.map((item) => item.band));
-      const minBand = Math.min(...plants.map((item) => item.band));
-      const info = BAND_INFO[maxBand];
-      const normalDay = maxBand === 2
-        ? schedule.fortnightOn && !!info.days[schedule.todayIndex]
-        : !!info.days[schedule.todayIndex];
-      const isIndoor = zone.environment === "indoor";
-      const isOutdoorPot = !!zone.isPot && !isIndoor;
-      const weatherPriority = wgApplyWeatherPriority(
-        { normalDay, isIndoor, isPot: !!zone.isPot },
+      const dueOn = (item, index) => (item.band !== 2 || schedule.fortnightOn) && BAND_INFO[item.band].days[index];
+      const days = WG_DAYS.map((_, index) => plants.some((item) => dueOn(item, index)));
+      const priority = wgApplyWeatherPriority(
+        { normalDay: days[schedule.todayIndex], isIndoor, isPot },
         weatherConditions
       );
-
+      const scheduled = plants.filter((item) => dueOn(item, schedule.todayIndex));
       const drierNeighbours = plants.filter((item) =>
-        (zone.isPot ? item.band <= 2 && maxBand >= 4 : item.band === 1 && maxBand >= 3)
+        (isPot ? item.band <= 2 && maxBand >= 4 : item.band === 1 && maxBand >= 3)
       );
-      const highestPriorityPlants = plants.filter((item) => item.band === maxBand);
-
       rows.push({
-        zoneKey,
-        zone,
-        plants,
-        maxBand,
-        minBand,
-        dueToday: weatherPriority.dueToday,
-        condition: weatherPriority.condition,
+        areaId, zoneKey, zone, plants, maxBand, days, scheduled, drierNeighbours, isIndoor, isPot,
+        ...priority,
         routeGroup: wgRouteGroup(zoneKey, zone),
-        isIndoor,
-        isOutdoorPot,
-        drierNeighbours,
-        highestPriorityPlants,
-        displayTitle: isIndoor ? `${zone.floor} · ${zone.room}` : zone.title,
+        isOutdoorPot: isPot && !isIndoor,
+        displayTitle: zoneTitle,
       });
-    });
+    }
 
     return rows.sort((a, b) =>
       Number(b.isOutdoorPot) - Number(a.isOutdoorPot)
       || b.maxBand - a.maxBand
       || a.displayTitle.localeCompare(b.displayTitle)
     );
-  }, [allPlants, weatherConditions]);
+  }, [allPlants, weatherConditions, schedule]);
 
-  const dueRows = useMemo_WG(() => zoneRows.filter((row) => row.dueToday), [zoneRows]);
-  const waitingRows = useMemo_WG(() => zoneRows.filter((row) => !row.dueToday), [zoneRows]);
+  const inScope = (row) => area === "all" || row.routeGroup === area;
+  const dueRows = zoneRows.filter((row) => row.dueToday && inScope(row));
+  const waitingRows = zoneRows.filter((row) => !row.dueToday && inScope(row));
+  const checkedCount = dueRows.filter((row) => checks.ids.includes(row.areaId)).length;
+  const extraCount = waitingRows.filter((row) => checks.ids.includes(row.areaId)).length;
+  const groups = WG_ROUTE_GROUPS.filter((group) => area === "all" || group.id === area);
 
   const referenceRows = useMemo_WG(() => {
     const q = plantFilter.trim().toLowerCase();
-    const filtered = allPlants.filter((item) => !q
+    const filtered = allPlants.filter((item) => inScope(item) && (!q
       || item.plantName.toLowerCase().includes(q)
+      || (item.plant.latin || "").toLowerCase().includes(q)
       || item.zoneTitle.toLowerCase().includes(q)
-      || item.contextLabel.includes(q));
+      || item.contextLabel.includes(q)));
     return [...filtered].sort((a, b) => {
       let comparison;
       if (sortKey === "plant") comparison = a.plantName.localeCompare(b.plantName);
@@ -310,14 +406,10 @@ function WateringGuide({ onOpenPlant }) {
       else comparison = a.zoneTitle.localeCompare(b.zoneTitle) || b.band - a.band || a.plantName.localeCompare(b.plantName);
       return sortDir === "asc" ? comparison : -comparison;
     });
-  }, [allPlants, plantFilter, sortKey, sortDir]);
+  }, [allPlants, plantFilter, sortKey, sortDir, area]);
 
   const handleSort = (key) => {
-    if (sortKey === key) setSortDir((direction) => direction === "asc" ? "desc" : "asc");
-    else {
-      setSortKey(key);
-      setSortDir("asc");
-    }
+    updateView({ sort: key, direction: sortKey === key && sortDir === "asc" ? "desc" : "asc" });
   };
 
   const handlePlantClick = (zoneKey, plantId, plantName) => {
@@ -343,7 +435,7 @@ function WateringGuide({ onOpenPlant }) {
         action: "Feel into the compost before watering, then empty the cachepot so the roots are not left standing in water.",
       };
     }
-    if (row.zone.isPot) {
+    if (row.isPot) {
       return {
         label: row.dueToday ? "Check today" : BAND_INFO[row.maxBand].label,
         action: "Lift the container or test the compost below the surface. Water only when it feels light or dry at root level.",
@@ -351,11 +443,11 @@ function WateringGuide({ onOpenPlant }) {
     }
     return {
       label: row.dueToday ? "Check today" : BAND_INFO[row.maxBand].label,
-      action: "Check 5–15cm down near the roots before deciding. If it is dry, soak deeply rather than sprinkling the surface.",
+      action: "Test near the roots, usually 5–15cm down. Follow individual plant notes where they differ. Soak only dry roots.",
     };
   };
 
-  const renderPlantDetail = (item) => {
+  const renderPlantDetail = (item, scheduled) => {
     const waterSigns = item.plant.profile && item.plant.profile.waterSigns;
     return (
       <li key={item.plantId} className="wg-card-plant">
@@ -367,12 +459,12 @@ function WateringGuide({ onOpenPlant }) {
           >
             {item.plantName}
           </button>
-          <span className={"wg-band-chip wg-band-" + item.band}>{BAND_INFO[item.band].chip}</span>
+          <span className={"wg-band-chip wg-band-" + item.band}>{scheduled ? "Today · " : ""}{BAND_INFO[item.band].chip}</span>
         </div>
         {waterSigns && (
           <div className="wg-plant-signs">
-            <p><strong>When dry:</strong> {waterSigns.under}</p>
-            <p><strong>When too wet:</strong> {waterSigns.over}</p>
+            <p><strong>When dry</strong> · {waterSigns.under}</p>
+            <p><strong>When too wet</strong> · {waterSigns.over}</p>
           </div>
         )}
       </li>
@@ -381,15 +473,18 @@ function WateringGuide({ onOpenPlant }) {
 
   const renderZoneCard = (row, waiting) => {
     const copy = priorityCopy(row);
-    const potSigns = row.zone.isPot ? POT_WATER_SIGNS[row.zone.plantKey] : null;
+    const checked = checks.ids.includes(row.areaId);
+    const potSigns = row.isPot ? POT_WATER_SIGNS[row.zone.plantKey] : null;
     const exceptionSubject = row.drierNeighbours.length > 3
       ? `${row.drierNeighbours.length} drought-tolerant plants`
       : row.drierNeighbours.map((item) => item.plantName).join(", ");
     const exceptionVerb = row.drierNeighbours.length === 1 ? "prefers" : "prefer";
     return (
       <article
-        key={row.zoneKey}
-        className={"wg-route-card" + (waiting ? " is-waiting" : "") }
+        key={row.areaId}
+        id={"wg-area-" + row.areaId}
+        tabIndex={-1}
+        className={"wg-route-card" + (waiting ? " is-waiting" : "") + (checked ? " is-checked" : "")}
         data-zone-key={row.zoneKey}
         data-route-group={row.routeGroup}
         data-is-pot={row.isOutdoorPot ? "true" : "false"}
@@ -400,16 +495,33 @@ function WateringGuide({ onOpenPlant }) {
               <div className="t-mono wg-card-place">{row.zone.where}</div>
               <h3 className="t-hand wg-card-title">{row.displayTitle}</h3>
             </div>
-            <span className={"wg-priority-badge wg-priority-" + row.maxBand}>{copy.label}</span>
+            <label className="wg-check">
+              <input type="checkbox" checked={checked} onChange={() => toggleCheck(row.areaId)}
+                aria-label={"Moisture checked · " + row.displayTitle} />
+              {checked ? "Checked" : "Mark checked"}
+            </label>
           </div>
-          <p className="wg-card-action">{copy.action}</p>
+          <p className="wg-card-action">
+            {(waiting || row.condition === "hot-windy") && <strong>{copy.label}. </strong>}
+            {copy.action}
+          </p>
+          {!waiting && row.scheduled.length > 0 && row.scheduled.length < row.plants.length && (
+            <p className="wg-scheduled">
+              <strong>On the list today</strong> · {row.scheduled.length < 4
+                ? row.scheduled.map((item) => item.plantName).join(", ")
+                : row.scheduled.length + " records marked below"}
+            </p>
+          )}
+          {!waiting && row.scheduled.some((item) => item.band === 2) && (
+            <p className="wg-scheduled">Dry-spell reminders apply only if conditions have stayed dry.</p>
+          )}
 
           {row.drierNeighbours.length > 0 && (
             <aside className="wg-exception-note">
               <span className="t-stamp">Treat separately</span>
               <p>
                 {exceptionSubject}
-                {row.zone.isPot
+                {row.isPot
                   ? ` ${exceptionVerb} drier compost than the thirstier planting. Judge the whole pot carefully.`
                   : " can stay wet while the surrounding bed dries. Check these roots individually."}
               </p>
@@ -417,10 +529,10 @@ function WateringGuide({ onOpenPlant }) {
           )}
         </div>
 
-        <details className="wg-card-details">
+        <details className="wg-card-details" {...wgDisclosure(row.areaId)}>
           <summary>
             <span>Moisture signs &amp; plant notes</span>
-            <span className="t-mono">{row.plants.length} {row.plants.length === 1 ? "plant" : "plants"}</span>
+            <span className="t-mono">{row.plants.length} {row.plants.length === 1 ? "record" : "records"}</span>
           </summary>
           <div className="wg-card-detail-body">
             {potSigns && (
@@ -436,7 +548,7 @@ function WateringGuide({ onOpenPlant }) {
               </div>
             )}
             <ul className="wg-card-plant-list">
-              {row.plants.map(renderPlantDetail)}
+              {row.plants.map((item) => renderPlantDetail(item, !waiting && row.scheduled.includes(item)))}
             </ul>
           </div>
         </details>
@@ -456,20 +568,19 @@ function WateringGuide({ onOpenPlant }) {
     }
     if (weatherState.status === "error") {
       return (
-        <div className="wg-weather-copy">
-          <div className="t-stamp">Bromsgrove weather</div>
-          <strong>Weather unavailable — using the normal schedule.</strong>
-          <button type="button" className="wg-retry" onClick={retryWeather}>Try weather again</button>
+        <div className="wg-weather-copy is-offline">
+          <strong>Weather unavailable. Usual checks shown.</strong>
+          <button type="button" className="wg-retry" aria-label="Try weather again" onClick={retryWeather}>Retry</button>
         </div>
       );
     }
 
     const data = weatherState.data;
-    let headline = "A normal watering round today";
+    let headline = "Follow the usual checks today";
     if (weatherConditions.wet && (weatherConditions.hot || weatherConditions.windy)) {
-      headline = "Beds have had rain, but containers may still dry quickly";
+      headline = "Rain nearby, with drying conditions for pots";
     } else if (weatherConditions.wet) {
-      headline = "Recent rain gives the outdoor beds a rest";
+      headline = "Recent rain nearby lowers the priority of beds";
     } else if (weatherConditions.hot || weatherConditions.windy) {
       headline = "Start with pots and baskets today";
     }
@@ -478,13 +589,15 @@ function WateringGuide({ onOpenPlant }) {
         <div className="wg-weather-copy">
           <div className="t-stamp">Bromsgrove · {wgWeatherDescription(data.weatherCode)}</div>
           <strong>{headline}</strong>
-          <span>Weather changes the order, never the moisture test.</span>
+          <span>Local estimate at {new Date(data.observedAt).toLocaleTimeString("en-GB", {
+            hour: "2-digit", minute: "2-digit", timeZone: CONFIG.location.timezone,
+          })}. Check sheltered spots separately.</span>
         </div>
         <div className="wg-weather-facts" aria-label="Local weather summary">
           <span><b>{Math.round(data.currentTempC)}°</b> now</span>
           <span><b>{wgRound(data.recentRainMm, 1)}mm</b> rain · 48h</span>
-          <span><b>{Math.round(data.forecastRainProbability)}%</b> rain chance</span>
-          <span><b>{Math.round(data.maxGustKph)}</b> km/h gusts</span>
+          <span><b>{Math.round(data.forecastRainProbability)}%</b> peak rain chance · 24h</span>
+          <span><b>{Math.round(data.maxGustKph)}</b> km/h gusts · 24h</span>
         </div>
         <a className="wg-weather-credit" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
           Weather by Open-Meteo
@@ -497,13 +610,17 @@ function WateringGuide({ onOpenPlant }) {
     <div className="wg-root page-turn">
       <header className="wg-header">
         <div>
-          <div className="t-stamp" style={{ color: "var(--accent)" }}>The Notebook · Watering</div>
-          <h1 className="t-display">Today’s watering round</h1>
-          <p className="t-hand">a short route through what needs looking at first</p>
+          <div className="t-stamp">Daily care · Bromsgrove</div>
+          <h1 className="t-display">Watering round</h1>
+          <p className="t-hand">Check moisture first. Water only where needed.</p>
         </div>
         <div className="wg-date-stamp">
           <div className="stamp">{schedule.dateLabel}</div>
-          <div className="t-mono">{dueRows.length} areas to check · {waitingRows.length} can wait</div>
+          <button type="button" className="wg-lookup" onClick={() => {
+            const reference = document.querySelector(".wg-reference-details");
+            reference.open = true;
+            document.getElementById("plant-list-filter").focus();
+          }}>Look up a plant ↓</button>
         </div>
       </header>
 
@@ -515,67 +632,100 @@ function WateringGuide({ onOpenPlant }) {
           {renderWeather()}
         </section>
 
-        <aside className="wg-rule">
-          <div className="wg-rule-mark" aria-hidden="true">✓</div>
+        <div className="wg-filter-bar" role="group" aria-label="Watering area">
+          {[{ id: "all", title: "All areas" }, ...WG_ROUTE_GROUPS].map((group) =>
+            <button key={group.id} type="button" aria-pressed={area === group.id}
+              onClick={() => updateView({ area: group.id })}>
+              {group.title}
+            </button>
+          )}
+        </div>
+        <div className="wg-progress" role="status">
           <div>
-            <div className="t-stamp">The one watering rule</div>
-            <p><strong>Check, don’t automatically water.</strong> Soil and compost decide; the weather only changes what to inspect first.</p>
+            <strong className="t-hand">
+              {dueRows.length ? checkedCount + " of " + dueRows.length + " priority checks" : "No priority checks"}
+              {extraCount > 0 && " · " + extraCount + " extra"}
+            </strong>
+            <span className="t-mono">{checks.saved ? "On this device · clears daily" : "Storage unavailable · this tab only"}</span>
           </div>
-        </aside>
+          {dueRows.length > 0 && <progress value={checkedCount} max={dueRows.length} aria-label="Today's moisture checks" />}
+        </div>
 
-        <details className="wg-help-details">
-          <summary>How to check moisture</summary>
-          <ul>
-            <li>Push a finger, trowel or moisture probe 5–15cm down near roots; a dry-looking surface can be misleading.</li>
-            <li>Lift pots where practical. Light pots, compost pulling from the rim and limp growth are useful clues.</li>
-            <li>Give dry roots a thorough soak, then allow drainage. Avoid frequent token splashes.</li>
-            <li>Newly planted or moved plants deserve closer attention until rooted in.</li>
-            <li>For houseplants, test the compost and empty the cachepot after watering.</li>
-          </ul>
-        </details>
-
-        <div className="wg-round-intro">
-          <div>
-            <div className="t-stamp" style={{ color: "var(--accent)" }}>Today’s route</div>
-            <h2 className="t-display">Start where drying happens fastest</h2>
-          </div>
-          <p>Only today’s useful checks are open below. Everything else is still available under “Can wait today.”</p>
+        <div className="wg-round-tools">
+          <details className="wg-help-details" {...wgDisclosure("help")}>
+            <summary>How to check moisture</summary>
+            <ul>
+              <li>A tick means you checked the area, including any shared pots. It leaves the public journal unchanged.</li>
+              <li>Use a finger or trowel near the roots. Check the plant notes for depth and moisture signs.</li>
+              <li>Lift pots where practical. Give dry roots a thorough soak and let them drain.</li>
+              <li>Take a closer look at newly planted or moved plants and sheltered spots, even after rain.</li>
+              <li>For houseplants, test the compost and empty the cachepot after watering.</li>
+            </ul>
+          </details>
+          <details className="wg-help-details" {...wgDisclosure("week")}>
+            <summary>Week at a glance</summary>
+            <p>Dots mark usual checks for at least one plant in the area. Dry-spell checks appear on alternate Sundays.
+              Stress-only plants have no fixed day. Select an area to see the plant notes.</p>
+            <p>About {CONFIG.weather.recentRainMm}mm of rain over two days lowers the priority of outdoor beds.
+              Forecast highs of {CONFIG.weather.heatC}°C or gusts of {CONFIG.weather.gustKph} km/h bring pots forward.
+              These estimates cover Bromsgrove. Check the soil at Oak Lodge before watering.</p>
+            <table className="wg-week">
+              <caption className="sr-only">Usual checks this week before weather changes</caption>
+              <thead><tr><th scope="col">Area</th>{WG_DAYS.map((day, index) =>
+                <th key={day} scope="col" aria-label={day} aria-current={index === schedule.todayIndex ? "date" : undefined}>{day.slice(0, 2)}</th>
+              )}</tr></thead>
+              <tbody>{groups.map((group) => <React.Fragment key={group.id}>
+                <tr><th colSpan="8" className="t-stamp">{group.title}</th></tr>
+                {zoneRows.filter((row) => row.routeGroup === group.id).map((row) => (
+                  <tr key={row.areaId}>
+                    <th scope="row"><button type="button" onClick={() => {
+                      if (!row.dueToday) document.querySelector(".wg-waiting-details").open = true;
+                      const target = document.getElementById("wg-area-" + row.areaId);
+                      target.focus({ preventScroll: true });
+                      target.scrollIntoView({ block: "start" });
+                    }}>{row.displayTitle}</button></th>
+                    {row.days.map((due, index) => <td key={index} aria-label={due ? "Check" : "No prompt"}>{due ? "●" : "·"}</td>)}
+                  </tr>
+                ))}
+              </React.Fragment>)}</tbody>
+            </table>
+          </details>
         </div>
 
         <div className="wg-route">
-          {WG_ROUTE_GROUPS.map((group, index) => {
+          {groups.map((group, index) => {
             const groupRows = dueRows.filter((row) => row.routeGroup === group.id);
             return (
               <section key={group.id} className="wg-route-section" aria-labelledby={"wg-route-" + group.id}>
                 <header className="wg-route-head">
-                  <span className="wg-route-number t-display">{index + 1}</span>
+                  <span className="wg-route-number t-display" aria-hidden="true">{index + 1}</span>
                   <div>
                     <div className="t-stamp">{group.eyebrow}</div>
                     <h2 id={"wg-route-" + group.id} className="t-display">{group.title}</h2>
                     <p className="t-hand">{group.note}</p>
                   </div>
-                  <span className="t-mono wg-route-count">{groupRows.length} to check</span>
+                  <span className="t-mono wg-route-count">{groupRows.filter((row) => !checks.ids.includes(row.areaId)).length} left</span>
                 </header>
                 {groupRows.length > 0 ? (
                   <div className="wg-route-cards">{groupRows.map((row) => renderZoneCard(row, false))}</div>
                 ) : (
-                  <p className="wg-nothing-due t-hand">Nothing urgent here today — enjoy the walk past.</p>
+                  <p className="wg-nothing-due t-hand">No scheduled checks here today.</p>
                 )}
               </section>
             );
           })}
         </div>
 
-        <details className="wg-waiting-details">
+        <details className="wg-waiting-details" {...wgDisclosure("waiting")}>
           <summary>
             <span>
               <span className="t-stamp">Lower priority</span>
               <strong className="t-hand">Can wait today</strong>
             </span>
-            <span className="t-mono">{waitingRows.length} areas</span>
+            <span className="t-mono">{waitingRows.length} {waitingRows.length === 1 ? "area" : "areas"}</span>
           </summary>
           <div className="wg-waiting-body">
-            {WG_ROUTE_GROUPS.map((group) => {
+            {groups.map((group) => {
               const groupRows = waitingRows.filter((row) => row.routeGroup === group.id);
               if (!groupRows.length) return null;
               return (
@@ -589,25 +739,30 @@ function WateringGuide({ onOpenPlant }) {
           </div>
         </details>
 
-        <details className="wg-reference-details">
+        <details className="wg-reference-details" {...wgDisclosure("reference")}>
           <summary>
             <span>
               <span className="t-stamp">Reference</span>
               <strong className="t-hand">Plant watering notes</strong>
             </span>
-            <span className="t-mono">{allPlants.length} plants</span>
+            <span className="t-mono">{allPlants.filter(inScope).length} records</span>
           </summary>
           <div className="wg-reference-body">
-            <p className="wg-reference-intro">Use this when you want to look up one plant rather than follow today’s route.</p>
+            <p className="wg-reference-intro">Usual moisture checks · {area === "all" ? "all areas" : groups[0].title}{" "}
+              {area !== "all" && <button type="button" className="wg-lookup" onClick={() => updateView({ area: "all" })}>Show all areas</button>}
+            </p>
 
-            <div className="wg-legend" aria-label="Watering priority bands">
-              {[5, 4, 3, 2, 1].map((band) => (
-                <div key={band} className="wg-legend-item">
-                  <span className={"wg-band-chip wg-band-" + band}>{BAND_INFO[band].chip}</span>
-                  <span>{BAND_INFO[band].label}</span>
-                </div>
-              ))}
-            </div>
+            <details className="wg-help-details" {...wgDisclosure("bands")}>
+              <summary>What the check priorities mean</summary>
+              <div className="wg-legend">
+                {[5, 4, 3, 2, 1].map((band) => (
+                  <div key={band} className="wg-legend-item">
+                    <span className={"wg-band-chip wg-band-" + band}>{BAND_INFO[band].label}</span>
+                    <span>{BAND_INFO[band].freq}</span>
+                  </div>
+                ))}
+              </div>
+            </details>
 
             <label className="t-stamp wg-filter-label" htmlFor="plant-list-filter">Find a plant or area</label>
             <input
@@ -616,9 +771,10 @@ function WateringGuide({ onOpenPlant }) {
               className="wg-filter"
               placeholder="Plant or area…"
               value={plantFilter}
-              onChange={(event) => setPlantFilter(event.target.value)}
+              onChange={(event) => updateView({ query: event.target.value })}
             />
 
+            <span className="t-mono wg-result-count" role="status">{referenceRows.length} {referenceRows.length === 1 ? "match" : "matches"}</span>
             <div className="wg-table-wrap">
               <table className="wg-table">
                 <caption className="sr-only">Plants and their moisture-check priorities by location</caption>
@@ -660,240 +816,6 @@ function WateringGuide({ onOpenPlant }) {
           </div>
         </details>
       </article>
-
-      <style>{`
-        .wg-root { padding: 24px clamp(18px, 4vw, 56px) 64px; }
-        .wg-header {
-          display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px;
-          align-items: end; margin-bottom: 22px;
-        }
-        .wg-header h1 { font-size: min(7vw, 52px); margin: 7px 0 2px; line-height: 1; }
-        .wg-header p { font-size: 23px; color: var(--pencil); margin: 0; }
-        .wg-date-stamp {
-          min-width: 245px; padding: 14px 18px; border: 1px dashed var(--hairline);
-          background: color-mix(in oklab, var(--paper) 92%, var(--paper-deep) 8%);
-        }
-        .wg-date-stamp .t-mono { display: block; margin-top: 10px; line-height: 1.5; }
-
-        .wg-sheet {
-          position: relative; padding: 34px clamp(18px, 4vw, 52px) 34px;
-          border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
-          background:
-            radial-gradient(circle at 18% 0%, color-mix(in oklab, var(--paper) 80%, var(--accent) 5%) 0%, transparent 42%),
-            radial-gradient(circle at 100% 100%, color-mix(in oklab, var(--paper-deep) 66%, var(--ink) 5%) 0%, transparent 52%),
-            color-mix(in oklab, var(--paper) 96%, white 4%);
-          box-shadow: 0 22px 54px -32px rgba(0, 0, 0, 0.42);
-        }
-        .wg-sheet::before {
-          content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.45;
-          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.13  0 0 0 0 0.10  0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-          mix-blend-mode: multiply;
-        }
-        [data-palette="night"] .wg-sheet::before { mix-blend-mode: overlay; opacity: 0.32; }
-        .wg-sheet > * { position: relative; }
-
-        .wg-weather-strip {
-          display: grid; grid-template-columns: minmax(220px, 1fr) auto auto; gap: 20px;
-          align-items: center; padding: 18px 20px; margin-bottom: 18px;
-          border: 1px dashed color-mix(in oklab, var(--accent) 55%, var(--hairline));
-          background: color-mix(in oklab, var(--accent) 7%, var(--paper) 93%);
-        }
-        .wg-weather-copy { display: flex; flex-direction: column; gap: 4px; }
-        .wg-weather-copy strong { font-family: var(--serif); font-size: 20px; line-height: 1.2; }
-        .wg-weather-copy span { color: var(--ink-soft); font-size: 14px; }
-        .wg-weather-facts { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 16px; }
-        .wg-weather-facts span { font-family: var(--type); font-size: 10px; letter-spacing: 0.05em; white-space: nowrap; color: var(--ink-soft); }
-        .wg-weather-facts b { color: var(--ink); font-size: 13px; }
-        .wg-weather-credit { color: var(--pencil); font-family: var(--type); font-size: 10px; text-underline-offset: 3px; white-space: nowrap; }
-        .wg-retry {
-          align-self: flex-start; min-height: 44px; padding: 7px 2px; border: 0; background: none;
-          color: var(--accent); cursor: pointer; font-family: var(--type); font-size: 11px;
-          text-decoration: underline; text-underline-offset: 3px;
-        }
-
-        .wg-rule {
-          display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center;
-          padding: 14px 18px; border-left: 3px solid var(--accent);
-          background: color-mix(in oklab, var(--paper-deep) 24%, transparent);
-        }
-        .wg-rule-mark {
-          width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--accent);
-          border-radius: 50%; color: var(--accent); font-family: var(--hand); font-size: 26px; transform: rotate(-5deg);
-        }
-        .wg-rule p { margin: 4px 0 0; font-family: var(--serif); font-size: 17px; }
-
-        .wg-help-details { margin-bottom: 36px; border-bottom: 1px dotted var(--hairline); }
-        .wg-help-details summary {
-          min-height: 44px; display: flex; align-items: center; cursor: pointer;
-          color: var(--pencil); font-family: var(--type); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-        }
-        .wg-help-details ul { margin: 0 0 18px; padding-left: 22px; color: var(--ink-soft); }
-        .wg-help-details li + li { margin-top: 6px; }
-
-        .wg-round-intro {
-          display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 38%); gap: 24px;
-          align-items: end; margin-bottom: 30px;
-        }
-        .wg-round-intro h2 { font-size: clamp(29px, 4vw, 40px); line-height: 1.05; margin: 4px 0 0; }
-        .wg-round-intro > p { margin: 0; color: var(--ink-soft); font-family: var(--serif); font-size: 16px; line-height: 1.5; }
-
-        .wg-route-section { padding: 0 0 36px; margin-bottom: 34px; border-bottom: 1px solid var(--hairline); }
-        .wg-route-head {
-          display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px;
-          align-items: center; margin-bottom: 16px;
-        }
-        .wg-route-number {
-          width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid var(--hairline);
-          border-radius: 50%; color: var(--pencil); font-size: 31px; transform: rotate(-2deg);
-        }
-        .wg-route-head h2 { margin: 1px 0 0; font-size: clamp(27px, 3vw, 36px); line-height: 1; }
-        .wg-route-head p { margin: 3px 0 0; color: var(--pencil); font-size: 20px; }
-        .wg-route-count { color: var(--pencil); white-space: nowrap; }
-        .wg-route-cards { display: flex; flex-direction: column; gap: 13px; }
-        .wg-nothing-due { margin: 0 0 0 70px; color: var(--pencil); font-size: 21px; font-style: italic; }
-
-        .wg-route-card {
-          border: 1px dashed var(--hairline);
-          background: color-mix(in oklab, var(--paper) 94%, var(--paper-deep) 6%);
-        }
-        .wg-route-card.is-waiting { opacity: 0.9; background: color-mix(in oklab, var(--paper) 97%, var(--paper-deep) 3%); }
-        .wg-card-main { padding: 16px 18px 14px; }
-        .wg-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-        .wg-card-place { color: var(--pencil); opacity: 0.82; margin-bottom: 2px; }
-        .wg-card-title { margin: 0; color: var(--ink); font-size: 27px; line-height: 1.05; }
-        .wg-priority-badge {
-          flex: 0 0 auto; padding: 5px 9px; border: 1px solid currentColor; border-radius: 18px;
-          font-family: var(--type); font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; white-space: nowrap;
-        }
-        .wg-priority-5 { color: var(--stamp); background: color-mix(in oklab, var(--stamp) 10%, var(--paper) 90%); }
-        .wg-priority-4 { color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, var(--paper) 90%); }
-        .wg-priority-3 { color: var(--green); background: color-mix(in oklab, var(--green) 10%, var(--paper) 90%); }
-        .wg-priority-2, .wg-priority-1 { color: var(--pencil); background: color-mix(in oklab, var(--pencil) 8%, var(--paper) 92%); }
-        .wg-card-action { max-width: 800px; margin: 9px 0 0; font-family: var(--serif); font-size: 17px; line-height: 1.5; color: var(--ink-soft); }
-
-        .wg-exception-note {
-          margin-top: 13px; padding: 10px 12px; border-left: 2px solid var(--pencil);
-          background: color-mix(in oklab, var(--pencil) 7%, transparent);
-        }
-        .wg-exception-note p { margin: 3px 0 0; font-family: var(--serif); font-size: 15px; color: var(--ink-soft); }
-
-        .wg-card-details { border-top: 1px dotted var(--hairline); }
-        .wg-card-details > summary {
-          min-height: 48px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-          cursor: pointer; color: var(--accent); font-family: var(--type); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
-        }
-        .wg-card-details > summary::marker { color: var(--accent); }
-        .wg-card-details[open] > summary { background: color-mix(in oklab, var(--accent) 4%, transparent); }
-        .wg-card-detail-body { padding: 4px 18px 18px; }
-        .wg-container-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 10px; }
-        .wg-container-signs > div { padding: 12px; border: 1px dotted var(--hairline); }
-        .wg-container-signs p { margin: 5px 0 0; font-family: var(--serif); font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
-        .wg-card-plant-list { list-style: none; margin: 0; padding: 0; }
-        .wg-card-plant { padding: 8px 0; border-bottom: 1px dotted var(--hairline); }
-        .wg-card-plant:last-child { border-bottom: 0; }
-        .wg-card-plant-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .wg-plant-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .wg-plant-signs p { margin: 2px 0 5px; font-family: var(--serif); font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
-
-        .wg-plant-link {
-          min-height: 44px; display: inline-flex; align-items: center; padding: 6px 2px;
-          border: 0; background: none; color: var(--accent); cursor: pointer;
-          font-family: var(--serif); font-size: 17px; text-align: left;
-          text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent) 38%, transparent); text-underline-offset: 3px;
-        }
-        .wg-plant-link:hover { text-decoration-color: var(--accent); }
-        .wg-band-chip {
-          display: inline-block; flex: 0 0 auto; padding: 3px 7px; border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
-          border-radius: 10px; font-family: var(--type); font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap;
-        }
-        .wg-band-5 { color: var(--stamp); background: color-mix(in oklab, var(--stamp) 18%, var(--paper) 82%); }
-        .wg-band-4 { color: var(--accent); background: color-mix(in oklab, var(--accent) 16%, var(--paper) 84%); }
-        .wg-band-3 { color: var(--green); background: color-mix(in oklab, var(--green) 15%, var(--paper) 85%); }
-        .wg-band-2 { color: var(--pencil); background: color-mix(in oklab, var(--pencil) 15%, var(--paper) 85%); }
-        .wg-band-1 { color: var(--ink-faint); background: color-mix(in oklab, var(--ink) 7%, var(--paper) 93%); }
-
-        .wg-waiting-details, .wg-reference-details { margin-top: 22px; border: 1px solid var(--hairline); }
-        .wg-waiting-details > summary, .wg-reference-details > summary {
-          min-height: 66px; padding: 9px 18px; display: flex; align-items: center; justify-content: space-between; gap: 18px;
-          cursor: pointer; background: color-mix(in oklab, var(--paper-deep) 18%, transparent);
-        }
-        .wg-waiting-details > summary > span:first-child, .wg-reference-details > summary > span:first-child { display: flex; flex-direction: column; }
-        .wg-waiting-details summary strong, .wg-reference-details summary strong { color: var(--ink); font-size: 25px; font-weight: 400; }
-        .wg-waiting-details[open] > summary, .wg-reference-details[open] > summary { border-bottom: 1px solid var(--hairline); }
-        .wg-waiting-body, .wg-reference-body { padding: 20px 18px; }
-        .wg-waiting-group + .wg-waiting-group { margin-top: 26px; }
-        .wg-waiting-group > h3 { margin: 0 0 10px; font-size: 26px; }
-
-        .wg-reference-details { margin-top: 14px; }
-        .wg-reference-intro { margin: 0 0 16px; font-family: var(--serif); font-size: 16px; color: var(--ink-soft); }
-        .wg-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 22px; }
-        .wg-legend-item { display: flex; align-items: center; gap: 7px; font-family: var(--serif); font-size: 14px; }
-        .wg-filter-label { display: block; margin-bottom: 7px; color: var(--ink-soft); }
-        .wg-filter {
-          width: 100%; max-width: 360px; min-height: 44px; padding: 8px 12px; margin-bottom: 14px;
-          color: var(--ink); background: color-mix(in oklab, var(--paper) 94%, white 6%);
-          border: 1px solid var(--hairline); border-radius: 3px; font-family: var(--serif); font-size: 16px;
-        }
-        .wg-filter:focus { border-color: var(--accent); }
-        .wg-table-wrap { overflow-x: auto; }
-        .wg-table { width: 100%; border-collapse: collapse; }
-        .wg-table thead th { padding: 0; border-bottom: 1px solid var(--hairline); text-align: left; }
-        .wg-th-sort {
-          width: 100%; min-height: 44px; padding: 8px 10px; border: 0; background: none; cursor: pointer;
-          color: var(--pencil); font-family: var(--type); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; text-align: left;
-        }
-        .wg-th-sort:hover { color: var(--accent); }
-        .wg-table tbody tr { border-bottom: 1px dotted var(--hairline); }
-        .wg-table td { padding: 6px 10px; vertical-align: middle; }
-        .wg-table-zone { color: var(--pencil); white-space: nowrap; font-size: 12px; }
-        .wg-freq-text { font-family: var(--serif); font-size: 14px; white-space: nowrap; }
-        .wg-freq-5 { color: var(--stamp); }
-        .wg-freq-4 { color: var(--accent); }
-        .wg-freq-3 { color: var(--green); }
-        .wg-freq-2 { color: var(--pencil); }
-        .wg-freq-1 { color: var(--ink-faint); }
-        .wg-empty { color: var(--pencil); font-size: 21px; }
-
-        .wg-root button:focus-visible, .wg-root summary:focus-visible, .wg-root a:focus-visible, .wg-root input:focus-visible {
-          outline: 2px solid var(--accent); outline-offset: 3px;
-        }
-
-        @media (max-width: 820px) {
-          .wg-weather-strip { grid-template-columns: 1fr auto; }
-          .wg-weather-facts { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(4, 1fr); border-top: 1px dotted var(--hairline); padding-top: 10px; }
-          .wg-weather-credit { grid-column: 2; grid-row: 1; }
-        }
-        @media (max-width: 680px) {
-          .wg-root { padding-inline: 14px; }
-          .wg-header { grid-template-columns: 1fr; align-items: start; }
-          .wg-header h1 { font-size: clamp(38px, 12vw, 52px); }
-          .wg-date-stamp { min-width: 0; }
-          .wg-sheet { padding-inline: 14px; }
-          .wg-weather-strip { grid-template-columns: 1fr; gap: 12px; }
-          .wg-weather-credit { grid-column: 1; grid-row: auto; }
-          .wg-weather-facts { grid-column: 1; grid-row: auto; grid-template-columns: repeat(2, 1fr); }
-          .wg-round-intro { grid-template-columns: 1fr; gap: 10px; }
-          .wg-route-head { grid-template-columns: auto 1fr; align-items: start; }
-          .wg-route-count { grid-column: 2; }
-          .wg-route-number { width: 46px; height: 46px; font-size: 27px; }
-          .wg-nothing-due { margin-left: 0; }
-          .wg-card-heading { flex-direction: column; gap: 8px; }
-          .wg-priority-badge { align-self: flex-start; }
-          .wg-container-signs, .wg-plant-signs { grid-template-columns: 1fr; gap: 3px; }
-          .wg-card-plant-head { align-items: flex-start; }
-          .wg-waiting-details > summary, .wg-reference-details > summary { padding-inline: 13px; }
-          .wg-waiting-body, .wg-reference-body { padding-inline: 12px; }
-        }
-        @media (max-width: 460px) {
-          .wg-rule { grid-template-columns: 1fr; }
-          .wg-rule-mark { display: none; }
-          .wg-weather-facts { grid-template-columns: 1fr 1fr; }
-          .wg-card-main { padding-inline: 13px; }
-          .wg-card-details > summary { padding-inline: 13px; }
-          .wg-card-detail-body { padding-inline: 13px; }
-          .wg-waiting-details > summary, .wg-reference-details > summary { align-items: flex-start; flex-direction: column; gap: 2px; }
-        }
-      `}</style>
     </div>
   );
 }

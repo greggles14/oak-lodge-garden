@@ -19,6 +19,7 @@ function run(argv) {
   const root = argv[0] || ".";
   this.window = {};
   eval(readText(`${root}/data.js`));
+  eval(readText(`${root}/photo-display.js`));
   eval(readText(`${root}/plant-profile-data.js`));
   eval(readText(`${root}/back-garden-profile-data.js`));
   eval(readText(`${root}/front-garden-profile-data.js`));
@@ -450,6 +451,10 @@ function run(argv) {
   journalEntries.forEach((entry) => (entry.photos || []).forEach((photo) => imageSources.add(photo.src)));
   imageSources.forEach((src) => {
     const originalPath = `${root}/${src}`;
+    const display = OAK.displayFor(src);
+    if (display !== src && !$.NSFileManager.defaultManager.fileExistsAtPath($(`${root}/${display}`))) {
+      errors.push(`missing display copy: ${display}`);
+    }
     const thumbnailPath = `${root}/${OAK.thumbnailFor(src)}`;
     if (!$.NSFileManager.defaultManager.fileExistsAtPath($(originalPath))) {
       errors.push(`missing image: ${src}`);

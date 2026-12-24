@@ -1,0 +1,949 @@
+{
+  "bed1": {
+    "dims": "2.6m × 2.6m",
+    "shape": {"kind":"polygon","points":"94,98 164,58 214,58 214,188 104,188 94,168"},
+    "plantKey": "Bed 1",
+    "plants": [
+      ["bed1-japanese-maple","Japanese Maple ‘Bloodgood’ — assumed","Acer palmatum ‘Bloodgood’","Back centre — dominant canopy"],
+      ["bed1-japanese-aralia","Japanese Aralia","Fatsia japonica 'Spider's Web'","Mid-centre, under the Acer"],
+      ["bed1-rhododendron","Rhododendron","Rhododendron 'Goldflimmer'","Mid-left, variegated evergreen"],
+      ["bed1-hosta","Hosta 'Patriot'","Hosta 'Patriot'","Front-left, green/white variegation"],
+      ["bed1-box-hedging","Box Hedging","Buxus sempervirens","Full right edge — clipped"],
+      ["bed1-euonymus","Euonymus 'Emerald 'n' Gold'","Euonymus fortunei 'Emerald 'n' Gold'","Front-left corner"],
+      ["bed1-dahlia","Dahlia Double Dreamy® Lilac — assumed","Dahlia Double Dreamy® Lilac","Centre — compact dark foliage and lilac-magenta double flowers"],
+      ["bed1-dahlia-yellow","Dahlia Double Dreamy® Gold — assumed","Dahlia Double Dreamy® Gold","Centre — compact dark foliage and golden double flowers. Added June 2026."],
+      ["bed1-hosta-gold","Hosta (gold)","Hosta 'Gold Standard'","Mid-bed — moved from Bed 2, June 2026"],
+      ["bed1-little-heath","Little Heath","Pieris japonica 'Little Heath'","Front edge — 7 plants forming a low border. Added June 2026."],
+      ["bed1-abelia-kaleidoscope","Abelia 'Kaleidoscope'","Abelia × grandiflora 'Kaleidoscope'","Front edge — second Oak Lodge specimen, added August 2026"],
+      ["bed1-pieris-forest-flame","Pieris ‘Forest Flame’ — label confirmed","Pieris ‘Forest Flame’","Front-right inside the box edge — added August 2026"],
+      ["stairpots-p1-skimmia-double-diamond","Skimmia 'Double Diamond'","Skimmia 'Double Diamond'","Front-left beneath the Japanese Maple — moved from White Stairs Pot 1 in September 2026"],
+      ["bed1-pernettya-pink","Pernettya Pink (cultivar to confirm)","Gaultheria mucronata — pink-fruited form","Former Fuchsia and fern pocket beneath the Maple, left of the Hosta and Buddha"],
+      ["bed1-solanum-jupiter","Solanum 'Jupiter' (name supplied)","Solanum pseudocapsicum 'Jupiter' — supplied trade name","Former Fuchsia and fern pocket beneath the Maple, in front of the Hosta"],
+      ["bed5-big-pot-nemesia","Nemesia ‘Wisley Vanilla’ — label confirmed","Nemesia ‘Wisley Vanilla’","Moved from Back Bed 4 in October 2026"],
+      ["bed4-gaillardia","Gaillardia ‘Arizona Sun’ — assumed","Gaillardia × grandiflora ‘Arizona Sun’","Moved from Back Bed 4 in October 2026; exact pocket to record"]
+    ],
+    "pins": [
+      [1,"bed1-hosta",79,69,7,null],
+      [2,"bed1-pieris-forest-flame",64,71,6,null],
+      [3,"bed1-dahlia",79,54,7,null],
+      [4,"bed1-dahlia-yellow",55,58,8,null],
+      [5,"bed1-abelia-kaleidoscope",47,83,7,null],
+      [6,"bed1-rhododendron",32,84,7,null],
+      [7,"bed1-euonymus",18,84,6,null],
+      [8,"bed1-hosta",31,67,8,null],
+      [9,"bed1-japanese-aralia",36,49,11,null],
+      [10,"bed1-hosta-gold",64,45,8,null],
+      [11,"bed1-japanese-maple",58,25,17,null],
+      ["BOX","bed1-box-hedging",92,58,7,null],
+      ["LH","bed1-little-heath",18,53,7,null],
+      [12,"stairpots-p1-skimmia-double-diamond",42,35,7,null],
+      [13,"bed1-pernettya-pink",24,35,7,"Approximate replacement pocket; relative placement shown in October photographs"],
+      [14,"bed1-solanum-jupiter",34,26,7,"Approximate replacement pocket; relative placement shown in October photographs"],
+      [15,"bed5-big-pot-nemesia",74,74,6,"Approximate October pocket"],
+      [16,"bed4-gaillardia",48,82,6,"Approximate October pocket"]
+    ],
+    "containers": [
+      ["bigpot2",88,15,7]
+    ],
+    "irrigation": {"height":100,"outline":"M0 100 L0 38 L48 0 L100 0 L100 100 Z","pipe":"M100 3 C98 28 101 58 98 96 Q98 100 94 100 L68 100","extras":[],"shared":[[["LH"],13,43],[["LH"],13,54],[["LH"],13,65]]}
+  },
+  "bed2": {
+    "dims": "2m wide · ≈3.1m run",
+    "shape": {"kind":"rect","x":94,"y":323,"w":100,"h":155},
+    "plantKey": "Bed 2",
+    "plants": [
+      ["bed2-peony","Peony ‘Sarah Bernhardt’ — assumed","Paeonia lactiflora ‘Sarah Bernhardt’","Lower section"],
+      ["bed2-weigela","Weigela ‘Prism Magic Carpet’ — label confirmed","Weigela florida ‘Prism Magic Carpet’","Mid section"],
+      ["bed2-silverbush","Silverbush","Convolvulus cneorum","Mid-right — silvery foliage"],
+      ["bed2-avens","Geum ‘Totally Tangerine’ — assumed","Geum ‘Totally Tangerine’","Lower section — orange flowers. Moved from Bed 1 in July 2026."],
+      ["bed2-hydrangea-petiolaris","Hydrangea petiolaris","Hydrangea anomala subsp. petiolaris","Against the far wall — self-clinging climber"],
+      ["bed2-euonymus-emerald-gaiety","Euonymus 'Emerald Gaiety'","Euonymus fortunei 'Emerald Gaiety'","Lower section — spreading, white-margined leaves"],
+      ["bed2-rose-inherited","Rose (inherited)","Rosa (cultivar unknown)","Position 8 — established by the previous owners"],
+      ["bed2-butterfly-bush","Butterfly Bush","Buddleja (species unknown)","Position 10 — established shrub"],
+      ["wallpot2-echinacea-mooodz-glory","Echinacea Mooodz Glory — label confirmed","Echinacea ‘Hilmooglor’ (Mooodz Glory)","Position 7 in Back Bed 2, directly replacing Abelia 'Raspberry Profusion' in the November 2026 update"]
+    ],
+    "pins": [
+      [1,"bed2-weigela",82,84,8,null],
+      [2,"bed2-peony",82,66,8,null],
+      [3,"bed2-avens",49,72,7,null],
+      [4,"bed2-euonymus-emerald-gaiety",62,59,7,null],
+      [5,"bed2-hydrangea-petiolaris",36,50,9,null],
+      [6,"bed2-avens",61,41,7,null],
+      [7,"wallpot2-echinacea-mooodz-glory",78,47,7,null],
+      [8,"bed2-rose-inherited",60,25,8,null],
+      [9,"bed2-silverbush",82,14,8,null],
+      [10,"bed2-butterfly-bush",24,14,14,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"pipe":"M98 100 C99 74 97 46 99 7","extras":[["bed23wallpot",96,54,6]]}
+  },
+  "bed3": {
+    "dims": "≈2.8m × 0.8m",
+    "shape": {"kind":"rect","x":194,"y":333,"w":140,"h":40},
+    "plantKey": "Bed 3",
+    "plants": [
+      ["bed2-kerria","Yellow Corydalis — assumed","Pseudofumaria lutea","Position 11 — against the wall, with yellow flowers"],
+      ["bed2-centaurea-snowy-owl","Centaurea 'Snowy Owl'","Centaurea montana 'Snowy Owl'","Position 7 — white cornflower flowers"],
+      ["bed2-spiraea-double-play-big-bang","Spiraea 'Double Play Big Bang'","Spiraea japonica 'Double Play Big Bang'","Positions 2–5 against the wall — 4 plants."],
+      ["frontBed4-magic-carpet","Magic Carpet","Spiraea japonica 'Walbuma' (Magic Carpet)","Added to the Spiraea line in August 2026 after moving from Front Bed 4"],
+      ["bed2-sedum-rose-carpet","Sedum ‘Rose Carpet’ — label confirmed","Sedum pluricaule ‘Rose Carpet’","Position 1 — lower edge of Bed 3"],
+      ["bed2-weeping-cherry","Weeping Cherry ‘Kiku-shidare-zakura’ — assumed","Prunus ‘Kiku-shidare-zakura’","Position 10 — established weeping canopy in Bed 3"],
+      ["bed3-rose-inherited","Rose (inherited)","Rosa (cultivar unknown)","Position 8 — established by the previous owners"],
+      ["bed3-evergreen-candytuft","Evergreen Candytuft — assumed","Iberis sempervirens (assumed)","Position 6 — provisional identification from August photographs"],
+      ["bed3-variegated-periwinkle","Variegated Lesser Periwinkle — assumed","Vinca minor (variegated cultivar; assumed)","Position 9 — trailing beneath the inherited Rose; provisional identification from August photographs"]
+    ],
+    "pins": [
+      [1,"bed2-sedum-rose-carpet",15,20,7,null],
+      [2,"bed2-spiraea-double-play-big-bang",20,42,6,null],
+      [3,"bed2-spiraea-double-play-big-bang",34,42,6,null],
+      [4,"bed2-spiraea-double-play-big-bang",48,42,6,null],
+      [5,"bed2-spiraea-double-play-big-bang",62,42,6,null],
+      [6,"bed3-evergreen-candytuft",28,20,5,null],
+      [7,"bed2-centaurea-snowy-owl",45,20,7,null],
+      [8,"bed3-rose-inherited",60,20,6,null],
+      [9,"bed3-variegated-periwinkle",82,20,10,null],
+      [10,"bed2-weeping-cherry",82,42,9,null],
+      [11,"bed2-kerria",95,42,5,null],
+      [12,"frontBed4-magic-carpet",76,42,6,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":60,"pipe":"M-3 2 C26 0 59 3 98 1 Q101 1 101 5 L101 56","extras":[["bed23wallpot",97,30,5]]}
+  },
+  "bed4": {
+    "dims": "≈1.2m × 0.8m",
+    "shape": {"kind":"rect","x":474,"y":243,"w":60,"h":40},
+    "plantKey": "Bed 4",
+    "plants": [
+      ["bed4-apple-tree","Apple ‘Cox’s Orange Pippin’ — assumed","Malus domestica ‘Cox’s Orange Pippin’ · rootstock MM106 assumed","Centre — with bird feeders"],
+      ["bed4-callistemon-inferno-yanferno","Callistemon Inferno ('Yanferno')","Callistemon Inferno ('Yanferno')","Front-left — vivid red bottlebrush flowers"],
+      ["bed4-abelia-kaleidoscope","Abelia 'Kaleidoscope'","Abelia × grandiflora 'Kaleidoscope'","Front-right — variegated foliage shrub"],
+      ["bed4-abelia-radiance","Abelia 'Radiance'","Abelia × grandiflora 'Radiance'","Back Bed 4 — added September 2026"],
+      ["lobeliapot-lobelia-starship-scarlet-bronze-leaf","Lobelia 'Starship Scarlet Bronze Leaf'","Lobelia × speciosa 'Starship Scarlet Bronze Leaf'","Former Achillea position — planted out in August 2026"],
+      ["frontBed5-pieris-polar-passion","Pieris 'Polar Passion'","Pieris japonica 'Ppobas' (Polar Passion)","Former Gaillardia position in Back Bed 4 — moved October 2026"],
+      ["bed4-viola-pineapple-crush","Viola 'Pineapple Crush'","Viola 'Bel Viso Pineapple Crush' (Bel Viso Series) — reported name","Front edge of Back Bed 4 — added October 2026"]
+    ],
+    "pins": [
+      [6,"bed4-abelia-radiance",72,24,8,null],
+      [1,"frontBed5-pieris-polar-passion",35,24,8,null],
+      [2,"bed4-abelia-kaleidoscope",60,24,8,null],
+      [3,"bed4-callistemon-inferno-yanferno",35,48,9,null],
+      [4,"lobeliapot-lobelia-starship-scarlet-bronze-leaf",53,48,8,null],
+      [5,"bed4-apple-tree",72,48,10,null],
+      [7,"bed4-viola-pineapple-crush",87,54,6,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":70,"pipe":"M-2 2 C25 0 53 2 76 1","extras":[]}
+  },
+  "bed5": {
+    "dims": "≈1m × 4m",
+    "shape": {"kind":"polygon","points":"715,55 765,55 765,283 673,283 673,233 715,233"},
+    "plantKey": "Bed 5",
+    "plants": [
+      ["bed5-wisteria","Chinese Wisteria ‘Prolific’ — assumed","Wisteria sinensis ‘Prolific’","Top — cascading over the wall"],
+      ["bed5-rose","Rose ‘Golden Showers’ — assumed","Rosa ‘Golden Showers’","Mid — on trellis/support"],
+      ["bed5-new-zealand-flax-cultivar-to-confirm","Yucca ‘Color Guard’ — assumed","Yucca filamentosa ‘Color Guard’","Lower-left — striped, architectural foliage"],
+      ["bed5-big-pot-alstroemeria","Alstroemeria ‘Indian Summer’ — label confirmed","Alstroemeria ‘Tesronto’ (Indian Summer)","Big pot — upright centre planting"],
+      ["bed5-big-pot-petunia-bees-knees","Petunia 'Bee's Knees'","Petunia 'Bee's Knees'","Big pot — yellow flowering edge"],
+      ["bed5-big-pot-vinca-minor-illumination","Vinca minor 'Illumination'","Vinca minor 'Illumination'","Big pot — trailing over the rim"],
+      ["bed5-medium-pot-lythrum-robin","Lythrum 'Robin'","Lythrum salicaria 'Robin'","Medium pot — standalone pollinator plant"],
+      ["bed5-little-pot-begonia-carmen","Begonia ‘Carmen’ — label confirmed","Begonia ‘Carmen’","Little pot — red double flowers"],
+      ["bed1-nemesia","Nemesia 'Aroma Heart of Gold'","Nemesia Aroma Heart of Gold (Aroma Series)","Bed 5 big pot — moved from Bed 1 in August 2026"],
+      ["stone-cabbage-tree","Cabbage Tree","Cordyline australis 'Red Star'","Lower centre of Bed 5 — architectural burgundy fountain"],
+      ["stairpots-p2-gaultheria-unidentified","Gaultheria (cultivar to confirm)","Gaultheria — cultivar to confirm","Bed 5 big pot — moved from Blue Stairs Pot 2"],
+      ["bed5-big-pot-violas-pansies","Violas & Pansies · Big Pot","Viola hybrids","Mixed around the established big-pot planting — added September 2026"]
+    ],
+    "pins": [
+      ["W","bed5-wisteria",88,12,10,null],
+      ["R","bed5-rose",75,84,8,null],
+      ["Y","bed5-new-zealand-flax-cultivar-to-confirm",18,84,10,null],
+      ["B1","bed5-big-pot-alstroemeria",70,20,5,null],
+      ["B2","bed5-big-pot-petunia-bees-knees",78,20,4,null],
+      ["B3","bed5-big-pot-vinca-minor-illumination",70,28,4,null],
+      ["B5","bed1-nemesia",74,35,4,null],
+      ["B6","stairpots-p2-gaultheria-unidentified",82,30,5,null],
+      ["B7","bed5-big-pot-violas-pansies",66,34,5,null],
+      ["M","bed5-medium-pot-lythrum-robin",74,64,6,null],
+      ["L","bed5-little-pot-begonia-carmen",70,45,5,null],
+      ["C","stone-cabbage-tree",45,88,13,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"pipe":"M79 3 C77 29 80 58 79 98","extras":[["BIG",74,27,16],["L",70,45,8],["M",74,64,10]]}
+  },
+  "stone": {
+    "dims": "6m × 1m",
+    "shape": {"kind":"rect","x":474,"y":283,"w":300,"h":50},
+    "plantKey": "Stone Bed",
+    "plants": [
+      ["stone-houseleeks","Houseleek ‘Rubin’ — assumed","Sempervivum ‘Rubin’","Left-centre — rosettes in gravel"],
+      ["stone-echeveria","Echeveria ‘Perle von Nürnberg’ — assumed","Echeveria ‘Perle von Nürnberg’","Centre-left — grey rosette beside the houseleeks"],
+      ["stone-sedum-chocolate-ball","Sedum ‘Chocolate Ball’ — label confirmed","Sedum polytrichoides ‘Chocolate Ball’","Front gravel — bronze, needle-leaved mound. Added July 2026."],
+      ["stone-older-caucasian-stonecrop","Older Caucasian Stonecrop — assumed","Phedimus spurius cultivar","Established low patch — separate from the newly planted 'Dragon's Blood'."],
+      ["stone-common-houseleek","Common Houseleek — assumed","Sempervivum tectorum","Established green rosettes with red tips among the gravel."],
+      ["stone-six-rowed-stonecrop","Six-rowed Stonecrop — assumed","Sedum sexangulare","Established fine green mat through the gravel."],
+      ["stone-ajuga-fancy-finch","Ajuga ‘Fancy Finch’ — label confirmed","Ajuga ‘Fanfin’ (Feathered Friends Fancy Finch)","Cooler edge of the Stone Bed. Added July 2026."],
+      ["stone-hydrangea-snowflake","Hydrangea ‘Snowflake’ — label confirmed","Hydrangea quercifolia ‘Brido’ (Snowflake)","Back of the bed — moisture-retentive planting pocket. Added July 2026."],
+      ["stone-chick-charms-mix","Chick Charms Houseleek Mix — label confirmed","Sempervivum Chick Charms Series","Mixed rosette group in open gravel. Added July 2026."],
+      ["stone-achillea-king-alfred","Achillea ‘King Alfred’ — label confirmed","Achillea ‘King Alfred’","Sunny front edge. Added July 2026."],
+      ["stone-sedum-aureum","Golden Stonecrop ‘Aureum’ — label confirmed","Sedum acre ‘Aureum’","Front gravel — bright golden mat. Added July 2026."],
+      ["stone-sempervivum-arachnoideum","Cobweb Houseleek — label confirmed","Sempervivum arachnoideum","Open gravel — white-webbed rosettes. Added July 2026."],
+      ["stone-armeria-armada-white","Thrift ‘Armada White’ — label confirmed","Armeria maritima ‘Armada White’","Sunny edge — compact grass-like mound. Added July 2026."],
+      ["stone-sempervivum-purple-quartz","Houseleek ‘Purple Quartz’ — label confirmed","Sempervivum ‘Purple Quartz’ (Big Sam Series)","Open gravel — large purple-flushed rosettes. Added July 2026."],
+      ["stone-sedum-angelina","Sedum ‘Angelina’ — label confirmed","Sedum rupestre ‘Angelina’","Trailing through the sunny front gravel. Added July 2026."],
+      ["stone-sedum-dragons-blood","Stonecrop ‘Dragon’s Blood’ — label confirmed","Phedimus spurius ‘Schorbuser Blut’","New red-leaved groundcover, recorded separately from the older stonecrop. Added July 2026."],
+      ["stone-echeveria-devotion","Echeveria ‘Devotion’ — label confirmed","Echeveria pulvinata ‘Bcec12001’ (Devotion)","Sunny gravel — velvety upright rosettes. Added July 2026."],
+      ["stone-sedum-atlantis","Sedum ‘Atlantis’ — label confirmed","Sedum takesimense ‘Nonsitnal’ (Atlantis)","Front-to-middle gravel — cream-edged mound. Added July 2026."],
+      ["stone-pennisetum-rubrum","Purple Fountain Grass ‘Rubrum’ — label confirmed","Pennisetum advena ‘Rubrum’","Back of the bed — burgundy fountain. Added July 2026."],
+      ["stone-ajuga-midnight-mystery","Ajuga ‘Midnight Mystery’ — label confirmed","Ajuga reptans ‘Midnight Mystery’","Cooler edge — dark spreading foliage. Added July 2026."],
+      ["stone-new-zealand-flax-dark","New Zealand Flax (dark)","Phormium 'Platt's Black'","Centre — dark burgundy spikes"],
+      ["stone-agapanthus","Agapanthus","Agapanthus (species and cultivar unknown)","Position 9 — Stone Bed"]
+    ],
+    "pins": [
+      [1,"stone-sedum-chocolate-ball",5,8,3.5,null],
+      [2,"stone-older-caucasian-stonecrop",12,8,3.5,null],
+      [3,"stone-common-houseleek",9,18,3.5,null],
+      [4,"stone-six-rowed-stonecrop",14,27,3.5,null],
+      [5,"stone-echeveria-devotion",21,8,4,null],
+      [6,"stone-achillea-king-alfred",26,27,3.5,null],
+      [7,"stone-ajuga-fancy-finch",30,18,4,null],
+      [8,"stone-ajuga-midnight-mystery",34,18,4,null],
+      [9,"stone-agapanthus",39,21,4,null],
+      [10,"stone-sedum-aureum",43,18,4,null],
+      [11,"stone-new-zealand-flax-dark",47,27,4,null],
+      [12,"stone-sedum-angelina",50,17,4,null],
+      [13,"stone-echeveria",55,18,4,null],
+      [14,"stone-sempervivum-arachnoideum",58,8,3.5,null],
+      [15,"stone-chick-charms-mix",58,27,4,null],
+      [16,"stone-houseleeks",61,18,4,null],
+      [17,"stone-sempervivum-purple-quartz",66,27,4,null],
+      [18,"stone-sedum-dragons-blood",70,12,4,null],
+      [19,"stone-sedum-atlantis",77,7,4,null],
+      [20,"stone-armeria-armada-white",77,27,4,null],
+      [21,"stone-pennisetum-rubrum",83,8,4,null],
+      [22,"stone-hydrangea-snowflake",88,22,5,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":35,"pipe":"M2 33 C28 34 58 32 97 33 M2 33 L2 1 M84 33 L84 2","extras":[],"shared":[[[2,3,4],10,31],[[7,8],32,29],[[13,14,15,16],59,31]]}
+  },
+  "steps": {
+    "dims": "3m × 3m",
+    "shape": {"kind":"rect","x":334,"y":243,"w":140,"h":150},
+    "plants": [],
+    "pins": [],
+    "containers": [
+      ["cercispot",10,10,8],
+      ["viburnumpot",90,10,8],
+      ["lobeliapot",20,32,7],
+      ["littlepot2",65,30,6],
+      ["wallpot2",83,30,6],
+      ["littlepot1",83,46,6],
+      ["stairpots",48,52,8],
+      ["staircans",31,67,7],
+      ["wallpot1",83,86,6]
+    ]
+  },
+  "patio": {
+    "dims": "6m × 3m",
+    "shape": {"kind":"polygon","points":"474,333 764,333 764,393 774,393 774,478 474,478"},
+    "plantKey": "Patio",
+    "plants": [
+      ["stone-honeysuckle","Honeysuckle ‘Serotina’ — assumed","Lonicera periclymenum ‘Serotina’","Far right — climbing on support"],
+      ["stone-clematis","Clematis montana ‘Rubens’ — assumed","Clematis montana var. rubens","Left side of house wall — mature woody stems"]
+    ],
+    "pins": [
+      [1,"stone-clematis",90,38,10,null],
+      [2,"stone-honeysuckle",18,58,14,null]
+    ],
+    "containers": [
+      ["bigpot1",22,18,8]
+    ],
+    "irrigation": {"height":65,"extras":[]}
+  },
+  "lounge": {
+    "dims": "≈5.4m × 1.4m",
+    "shape": {"kind":"rect","x":194,"y":393,"w":280,"h":85},
+    "plants": [],
+    "pins": [],
+    "containers": [
+      ["baskets",20,80,9],
+      ["basket3",42,80,9]
+    ]
+  },
+  "pear": {
+    "dims": "Mature canopy",
+    "shape": {"kind":"rect","x":464,"y":43,"w":50,"h":50},
+    "plantKey": "Tree",
+    "plants": [
+      ["stone-pear-tree","Pear ‘Conference’ — assumed","Pyrus communis ‘Conference’ · rootstock Quince A assumed","Upper terrace — near the gate"]
+    ],
+    "pins": [
+      [null,"stone-pear-tree",50,50,30,null]
+    ],
+    "containers": []
+  },
+  "bigpot1": {
+    "dims": "Large round blue pot",
+    "shape": {"kind":"circle","cx":492,"cy":350,"r":16},
+    "plantKey": "Big Pot 1",
+    "plants": [
+      ["bigpot1-fuchsia","Fuchsia","Fuchsia 'Mrs Popple'","Back centre — upright"],
+      ["bigpot1-verbena","Verbena","Verbena 'Showboat Light Pink'","Front-left — trailing clusters"],
+      ["bigpot1-calibrachoa","Calibrachoa","Calibrachoa 'Cabaret Special Pink Star'","Front — trailing"],
+      ["bigpot1-nepeta","Nepeta ‘Walker’s Low’ — assumed","Nepeta × faassenii ‘Walker’s Low’","Mid — aromatic foliage"],
+      ["bigpot1-lobelia","Lobelia","Lobelia 'Waterfall Deep Blue Ice'","Edge — trailing cascade"],
+      ["bigpot1-petunia","Petunia","Petunia 'Midnight Sky'","Front-right — dark purple trumpet flowers"]
+    ],
+    "pins": [
+      [null,"bigpot1-fuchsia",50,25,14,null],
+      [null,"bigpot1-verbena",22,55,10,null],
+      [null,"bigpot1-calibrachoa",50,65,10,null],
+      [null,"bigpot1-nepeta",78,40,9,null],
+      [null,"bigpot1-lobelia",20,80,8,null],
+      [null,"bigpot1-petunia",75,72,9,null]
+    ],
+    "containers": []
+  },
+  "lobeliapot": {
+    "dims": "Medium blue pot",
+    "shape": {"kind":"circle","cx":354,"cy":265,"r":13},
+    "plantKey": "Skimmia Pot",
+    "plants": [
+      ["lobeliapot-skimmia-cleopatra","Skimmia 'Cleopatra'","Skimmia japonica 'Snep24' (Cleopatra)","Evergreen centrepiece in the renamed Skimmia Pot — added August 2026"],
+      ["lobeliapot-skimmia-antarctica","Skimmia 'Antarctica'","Skimmia 'Antarctica'","Second evergreen Skimmia in the pot — added September 2026"],
+      ["lobeliapot-viola-rocky-purple-picotee","Viola 'Rocky Purple Picotee' (3 plants)","Viola cornuta 'Rocky Purple Picotee'","Three plants around the Skimmias — added September 2026"]
+    ],
+    "pins": [
+      [null,"lobeliapot-skimmia-cleopatra",40,45,26,null],
+      [null,"lobeliapot-skimmia-antarctica",66,42,20,null],
+      [null,"lobeliapot-viola-rocky-purple-picotee",52,72,18,null]
+    ],
+    "containers": []
+  },
+  "bed23wallpot": {
+    "dims": "Large blue pot",
+    "shape": {"kind":"circle","cx":194,"cy":333,"r":13},
+    "plantKey": "Bed 2/3 Wall Pot",
+    "plants": [
+      ["bed23wallpot-viburnum-lisarose","Viburnum ‘Lisarose’ — label confirmed","Viburnum tinus ‘Lisarose’","Upright evergreen centrepiece — added August 2026"],
+      ["bed23wallpot-vinca-minor-illumination","Vinca minor ‘Illumination’ — label confirmed","Vinca minor ‘Illumination’","Trailing over the dividing wall — additional plant added August 2026"]
+    ],
+    "pins": [
+      [null,"bed23wallpot-viburnum-lisarose",50,30,24,null],
+      [null,"bed23wallpot-vinca-minor-illumination",50,72,22,null]
+    ],
+    "containers": []
+  },
+  "viburnumpot": {
+    "dims": "Tall glazed pot",
+    "shape": {"kind":"circle","cx":466,"cy":215,"r":13},
+    "plantKey": "Viburnum Pot",
+    "plants": [
+      ["viburnumpot-viburnum-tinus-spirit","Viburnum tinus Spirit — label confirmed","Viburnum tinus ‘Anvi’ (Spirit)","Single evergreen specimen — added August 2026"]
+    ],
+    "pins": [
+      [null,"viburnumpot-viburnum-tinus-spirit",50,50,34,null]
+    ],
+    "containers": []
+  },
+  "cercispot": {
+    "dims": "Potted young tree",
+    "shape": {"kind":"circle","cx":343,"cy":227,"r":13},
+    "plantKey": "Cercis Pot",
+    "plants": [
+      ["cercispot-cercis-carolina-sweetheart","Cercis ‘Carolina Sweetheart’ — label confirmed","Cercis canadensis ‘Nccc1’ (Carolina Sweetheart)","Single standard-form specimen in a large pot"]
+    ],
+    "pins": [
+      [null,"cercispot-cercis-carolina-sweetheart",50,50,34,null]
+    ],
+    "containers": []
+  },
+  "bigpot2": {
+    "dims": "Large round blue pot",
+    "shape": {"kind":"circle","cx":259,"cy":78,"r":16},
+    "plantKey": "Big Pot 2",
+    "plants": [
+      ["bigpot2-lobelia","Lobelia","Lobelia 'Waterfall Deep Blue Ice'","Edge — trailing cascade"],
+      ["bigpot2-verbena","Verbena","Verbena 'Venturi Pink Bicolour'","Front — pink and white clusters"],
+      ["bigpot2-petunia","Petunia","Petunia 'Sky Purple White Sky'","Front — purple and white trumpets"],
+      ["bigpot2-nepeta","Nepeta ‘Walker’s Low’ — assumed","Nepeta × faassenii ‘Walker’s Low’","Mid — aromatic foliage"],
+      ["bigpot2-fuchsia","Fuchsia","Fuchsia 'Mrs Popple'","Back centre — upright"]
+    ],
+    "pins": [
+      [null,"bigpot2-lobelia",20,35,10,null],
+      [null,"bigpot2-verbena",55,30,10,null],
+      [null,"bigpot2-petunia",78,50,10,null],
+      [null,"bigpot2-nepeta",50,55,9,null],
+      [null,"bigpot2-fuchsia",50,25,12,null]
+    ],
+    "containers": []
+  },
+  "littlepot1": {
+    "dims": "Small square blue pot",
+    "shape": {"kind":"circle","cx":464,"cy":291,"r":12},
+    "plantKey": "Little Pot 1",
+    "plants": [
+      ["littlepot1-hellebore-ice-n-roses-bennotta","Helleborus Ice N' Roses Bennotta","Helleborus × glandorfensis 'COSEH 6600'","Single winter-flowering centrepiece — planted September 2026"]
+    ],
+    "pins": [
+      [null,"littlepot1-hellebore-ice-n-roses-bennotta",50,50,34,null]
+    ],
+    "containers": []
+  },
+  "littlepot2": {
+    "dims": "Small square blue pot",
+    "shape": {"kind":"circle","cx":440,"cy":265,"r":11},
+    "plantKey": "Little Pot 2",
+    "plants": [
+      ["wallpot2-coreopsis-gold","Coreopsis ‘Early Sunrise’ — assumed","Coreopsis grandiflora ‘Early Sunrise’","Single golden-flowered mound filling Little Pot 2"]
+    ],
+    "pins": [
+      [null,"wallpot2-coreopsis-gold",50,50,36,null]
+    ],
+    "containers": []
+  },
+  "baskets": {
+    "dims": "2 matching baskets",
+    "shape": {"kind":"circle","cx":269,"cy":445,"r":11},
+    "plantKey": "Baskets",
+    "plants": [
+      ["baskets-calluna-trio-mix","Calluna Trio Mix (2 plants)","Calluna vulgaris mixed cultivars","One plant in each of red Basket 1 and green Basket 2 — Patio Kitchen & Lounge"],
+      ["baskets-viola-rocky-purple-picotee","Viola 'Rocky Purple Picotee' (2 plants)","Viola cornuta 'Rocky Purple Picotee'","One plant in each of red Basket 1 and green Basket 2 — Patio Kitchen & Lounge"],
+      ["baskets-hedera-yellow-ripple","Hedera helix 'Yellow Ripple' (2 plants)","Hedera helix 'Golden Starlight' (Yellow Ripple)","One trailing plant in each of red Basket 1 and green Basket 2 — Patio Kitchen & Lounge"],
+      ["baskets-pansy-fire","Pansy 'Fire' (2 plants)","Viola × wittrockiana 'Fire'","One plant in each of red Basket 1 and green Basket 2 — Patio Kitchen & Lounge"],
+      ["baskets-pansy-rose-surprise","Pansy 'Rose Surprise' (2 plants)","Viola × wittrockiana 'Rose Surprise'","One plant in each of red Basket 1 and green Basket 2 — Patio Kitchen & Lounge"]
+    ],
+    "pins": [
+      ["B1","Red Basket 1",30,50,25,null],
+      ["B2","Green Basket 2",70,50,25,null]
+    ],
+    "containers": []
+  },
+  "basket3": {
+    "dims": "1 refreshed basket",
+    "shape": {"kind":"circle","cx":299,"cy":445,"r":11},
+    "plantKey": "Hanging Basket 3",
+    "plants": [
+      ["baskets-lysimachia-unidentified","Lysimachia (cultivar to confirm)","Lysimachia — cultivar to confirm","Trailing addition to the refreshed Hanging Basket 3 on the Decking"],
+      ["baskets-chrysanthemum-unidentified","Chrysanthemum (cultivar to confirm)","Chrysanthemum — cultivar to confirm","Flowering addition to the refreshed Hanging Basket 3 on the Decking"],
+      ["baskets-cyclamen-unidentified","Cyclamen (cultivar to confirm)","Cyclamen — cultivar to confirm","Autumn addition to the refreshed Hanging Basket 3 on the Decking"],
+      ["basket3-hedera-pair-unidentified","Hedera (2 plants; cultivars to confirm)","Hedera hybrids — cultivars to confirm","Trailing from both sides of the basket"]
+    ],
+    "pins": [
+      ["B3","Purple Basket 3",50,50,28,null]
+    ],
+    "containers": []
+  },
+  "wallpot1": {
+    "dims": "Small pot",
+    "shape": {"kind":"circle","cx":461,"cy":381,"r":10},
+    "plantKey": "Wall Pot 1",
+    "plants": [
+      ["wallpot1-phormium-flamingo","Phormium 'Flamingo'","Phormium 'Flamingo'","Former Candy House Calibrachoa pot on the steps — planted September 2026"]
+    ],
+    "pins": [
+      [null,"wallpot1-phormium-flamingo",50,50,36,null]
+    ],
+    "containers": []
+  },
+  "wallpot2": {
+    "dims": "Small blue pot",
+    "shape": {"kind":"circle","cx":464,"cy":265,"r":10},
+    "plantKey": "Wall Pot 2",
+    "plants": [
+      ["bed2-abelia-raspberry-profusion","Abelia 'Raspberry Profusion'","Abelia × grandiflora 'Raspberry Profusion'","Single specimen in the blue stair pot, swapped from Back Bed 2 in the November 2026 update"]
+    ],
+    "pins": [
+      [null,"bed2-abelia-raspberry-profusion",50,50,36,null]
+    ],
+    "containers": []
+  },
+  "frontpot": {
+    "dims": "Medium glazed pot",
+    "shape": {"kind":"circle","cx":470,"cy":310,"r":14},
+    "plantKey": "Front Pot",
+    "plants": [
+      ["frontpot-gazania-sunny-side-up","Gazania Zany Sunny-Side Up — assumed","Gazania rigens Zany Sunny-Side Up","Left — large cream and white daisy flowers"],
+      ["frontpot-gazania-orange-flame","Gazania Kiss Orange Flame — assumed","Gazania rigens Kiss Orange Flame","Right — vivid orange daisy flowers"],
+      ["frontpot-calibrachoa","Calibrachoa Can-Can Sunrise — assumed","Calibrachoa Can-Can Sunrise","Trailing — around the pot edge"],
+      ["frontpot-bacopa-white","Bacopa ‘Snowflake’ — assumed","Chaenostoma cordatum ‘Snowflake’","Trailing — delicate white flowers at the edges"]
+    ],
+    "pins": [
+      [null,"frontpot-gazania-sunny-side-up",28,28,16,null],
+      [null,"frontpot-gazania-orange-flame",72,28,16,null],
+      [null,"frontpot-calibrachoa",25,72,12,null],
+      [null,"frontpot-bacopa-white",72,72,12,null]
+    ],
+    "containers": []
+  },
+  "houseHallKentia": {
+    "dims": "Nursery pot in white cachepot",
+    "marker": {"floor":"ground","x":835,"y":342},
+    "plantKey": "House · Hallway · Kentia Palm",
+    "plants": [
+      ["house-hallway-kentia-palm","Kentia Palm — assumed","Howea forsteriana","Ground-floor hallway, beside the main staircase"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseKitchenGioia": {
+    "dims": "Small nursery pot in grey cachepot",
+    "marker": {"floor":"ground","x":205,"y":72},
+    "plantKey": "House · Kitchen / Dining · ‘Gioia’ Fern",
+    "plants": [
+      ["house-sitting-asplenium-gioia","Bird’s Nest Fern ‘Gioia’","Asplenium antiquum ‘Gioia’","Ground-floor kitchen / dining room, at the window marked in September 2026"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseHallStaghorn": {
+    "dims": "Large bowl on wooden stand",
+    "marker": {"floor":"ground","x":705,"y":485},
+    "plantKey": "House · Hallway · Staghorn Fern",
+    "plants": [
+      ["house-hallway-staghorn-fern","Staghorn Fern","Platycerium bifurcatum","Ground-floor hallway, by the porch and radiator"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseSittingMixedSpider": {
+    "dims": "One large pot containing three plants",
+    "marker": {"floor":"ground","x":620,"y":78},
+    "plantKey": "House · Sitting Room · Nicola’s Mixed Planter",
+    "plants": [
+      ["house-sitting-mixed-spider-plant","Nicola’s Mixed Planter — identities assumed","Chlorophytum · Chamaedorea · Syngonium","One shared gift pot from Nicola, beside the sitting-room window"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "frontBed1": {
+    "dims": "L-shaped · 2.0m wide",
+    "shape": {"kind":"polygon","points":"222,281 268,281 268,201 336,201 336,372 222,372"},
+    "plantKey": "Front Bed 1",
+    "plants": [
+      ["frontBed1-hydrangea","Hydrangea Endless Summer ‘The Original’ — assumed","Hydrangea macrophylla ‘Bailmer’ (Endless Summer The Original)","Top of the bed, nearest the front door"],
+      ["frontBed1-lavender","Lavender ‘Hidcote’ — assumed","Lavandula angustifolia ‘Hidcote’","Bottom of the bed, below the brick pillar"]
+    ],
+    "pins": [
+      [null,"frontBed1-hydrangea",68,25,14,null],
+      [null,"frontBed1-lavender",35,78,11,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"extras":[]}
+  },
+  "frontBed2": {
+    "dims": "1.1m × 1.2m",
+    "shape": {"kind":"rect","x":439,"y":201,"w":63,"h":69},
+    "plantKey": "Front Bed 2",
+    "plants": [
+      ["frontBed2-coprosma-inferno","Coprosma 'Inferno'","Coprosma 'Inferno'","Back-left — upright red-edged foliage"],
+      ["frontBed2-coprosma-pina-colada","Coprosma 'Pina Colada'","Coprosma 'Pina Colada'","Back-right — gold and orange foliage"],
+      ["frontBed2-coprosma-city-knights","Coprosma ‘City Knights’ — label confirmed","Coprosma ‘City Knights’","Back-right edge — glossy burgundy foliage with red flashes"],
+      ["frontBed2-hebe-kiwi-horopito","Hebe ‘Kiwi’ — label confirmed","Veronica ‘Kiwi’","Front-left — compact purple-flowering shrub"],
+      ["frontBed2-polemonium-golden-feathers","Polemonium ‘Golden Feathers’ — label confirmed","Polemonium ‘Golden Feathers’","Front-right — replacing Begonia Cocktail 'Gin' in July 2026"]
+    ],
+    "pins": [
+      [null,"frontBed2-coprosma-inferno",16,24,12,null],
+      [null,"frontBed2-coprosma-pina-colada",42,22,12,null],
+      [null,"frontBed2-coprosma-city-knights",67,28,12,null],
+      [null,"frontBed2-hebe-kiwi-horopito",25,68,12,null],
+      [null,"frontBed2-polemonium-golden-feathers",58,66,10,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"pipe":"M-3 -2 C24 -4 52 0 76 -3 C87 -4 96 -1 103 -2","extras":[["P1",90,16,7],["frontpot",90,38,8]]}
+  },
+  "frontBed3": {
+    "dims": "≈4.0m run · 0.8m deep",
+    "shape": {"kind":"polygon","points":"547,42 775,42 775,88 547,88"},
+    "plantKey": "Front Bed 3",
+    "plants": [
+      ["frontBed3-cercis-eternal-flame","Cercis 'Eternal Flame'","Cercis canadensis 'Eternal Flame' ('Nc2016-2')","Bedroom 3 end of Front Bed 3 — red circle in the September plan"],
+      ["frontBed3-climbing-rose-white-pink","Climbing Rose 'Super Fairy'","Rosa 'Helsufair'","On the wall by the Bedroom 3 window"],
+      ["bed2-variegated-dogwood","Variegated Dogwood","Cornus alba 'Elegantissima'","Below the Bedroom 1 window — moved from Back Bed 2 in July 2026"],
+      ["bed1-red-hot-poker","Red Hot Poker ‘Royal Standard’ — assumed","Kniphofia ‘Royal Standard’","Front of the wall bed — moved from Back Bed 1 in July 2026"],
+      ["frontBed3-leucothoe-little-flames","Leucothoe 'Little Flames'","Leucothoe 'Little Flames'","Below the wall trellis — compact evergreen added July 2026"],
+      ["frontBed3-rose-pink","Climbing Rose ‘Compassion’ — assumed","Rosa ‘Compassion’","Between the Bedroom 1 window and the ensuite corner"]
+    ],
+    "pins": [
+      [null,"frontBed3-climbing-rose-white-pink",26,53,10,null],
+      [null,"frontBed3-cercis-eternal-flame",12,26,13,null],
+      [null,"bed2-variegated-dogwood",58,53,10,null],
+      [null,"bed1-red-hot-poker",10,53,9,null],
+      [null,"frontBed3-leucothoe-little-flames",42,53,9,null],
+      [null,"frontBed3-rose-pink",90,53,9,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"pipe":"M-3 -2 C24 -4 52 0 76 -3 C87 -4 96 -1 103 -2","extras":[["G",74,53,9]]}
+  },
+  "frontBed4": {
+    "dims": "≈3.2m at the wall · wraps the corner to ~2.2m deep",
+    "shape": {"kind":"polygon","points":"775,42 958,42 958,170 880,170 775,88"},
+    "plantKey": "Front Bed 4",
+    "plants": [
+      ["frontBed4-photinia-existing","Photinia ‘Red Robin’ — assumed","Photinia × fraseri ‘Red Robin’","Established multi-stem canopy on the return-wall side"],
+      ["frontBed4-the-pilgrim","The Pilgrim","Rosa 'Auswalker'","Against the wall, left side of the bed"],
+      ["frontBed4-the-generous-gardener","The Generous Gardener","Rosa 'Ausdrawn'","Against the wall, right side of the bed"],
+      ["frontBed4-physocarpus-cluster-1","Physocarpus Cluster 1 (2 × Little Devil + 1 × Lady in Red)","Physocarpus opulifolius 'Little Devil' & 'Lady in Red'","Cluster 1 — two Little Devils with one Lady in Red moved from Cluster 3 in August 2026"],
+      ["frontBed4-physocarpus-cluster-2","Physocarpus Cluster 2 (2 × Lady in Red + 1 × Little Devil)","Physocarpus opulifolius 'Lady in Red' & 'Little Devil'","Cluster 2 — two Lady in Reds with one surviving Little Devil moved from Cluster 3 in August 2026"],
+      ["frontBed4-azalea-silvester","Azalea japonica 'Silvester'","Rhododendron 'Sylvester'","Location 6 — former Physocarpus Cluster 3 position, added August 2026"],
+      ["lobeliapot-nemesia-lady-penelope","Nemesia ‘Lady Penelope’ — assumed","Nemesia ‘Lady Penelope’","Location 7 — moved from the former Nemesia Pot in August 2026"],
+      ["frontBed4-purple-gem","Purple Gem","Sarcococca hookeriana var. humilis 'Purple Gem'","One of the former Lady in Red positions — moved within Front Bed 4 in August 2026"],
+      ["frontBed4-rhododendron-libretto","Rhododendron 'Libretto'","Rhododendron 'Libretto'","Shaded brick corner — added August 2026"],
+      ["frontBed4-festuca-elijah-blue","Festuca 'Elijah Blue' (3 plants)","Festuca glauca 'Elijah Blue'","Three blue-grey tufts along the front-left edge"],
+      ["frontBed4-dahlia-tampico","Dahlia Dalina Maxi ‘Tampico’ — label confirmed","Dahlia ‘Datretten’ (Dalina Maxi Tampico)","Open front-right section — added August 2026"],
+      ["frontBed4-verbena-margarets-memory","Verbena ‘Margaret’s Memory’ — label confirmed","Glandularia ‘Margaret’s Memory’","Sunny front edge beside Dahlia 'Tampico' — added August 2026"],
+      ["frontBed4-calluna-trio-mix","Calluna Trio Mix (2 plants)","Calluna vulgaris mixed cultivars","Former Delosperma pocket near the established canopy — two plants remain after one moved to a hanging basket in September 2026"],
+      ["bed4-achillea","Achillea Summer Berries — assumed","Achillea millefolium Summer Berries","Sunny front section — moved from Back Bed 4 in August 2026"],
+      ["frontBed4-azalea-lotte","Azalea japonica 'Lotte'","Rhododendron 'Lotte'","Location 16 — new position beside the existing Front Bed 4 planting, added August 2026"],
+      ["frontBed4-hydrangea-petite-star","Hydrangea 'Petite Star'","Hydrangea paniculata 'Coustar02' (Petite Star)","Former Polar Passion position — planted October 2026"]
+    ],
+    "pins": [
+      [null,"frontBed4-the-pilgrim",10,12,11,null],
+      [null,"frontBed4-physocarpus-cluster-1",22,25,8,null],
+      [null,"frontBed4-physocarpus-cluster-2",34,17,8,null],
+      [null,"frontBed4-rhododendron-libretto",50,28,14,null],
+      [null,"lobeliapot-nemesia-lady-penelope",35,43,8,null],
+      [null,"frontBed4-azalea-silvester",66,14,9,null],
+      [null,"frontBed4-purple-gem",56,47,7,null],
+      [null,"frontBed4-photinia-existing",77,34,18,null],
+      [null,"frontBed4-festuca-elijah-blue",32,61,12,null],
+      [null,"frontBed4-dahlia-tampico",66,69,12,null],
+      [null,"frontBed4-verbena-margarets-memory",50,82,7,null],
+      [null,"frontBed4-calluna-trio-mix",82,72,8,null],
+      [null,"frontBed4-hydrangea-petite-star",82,56,10,null],
+      [null,"frontBed4-the-generous-gardener",91,88,11,null],
+      [null,"bed4-achillea",29,78,9,null],
+      [null,"frontBed4-azalea-lotte",55,59,6,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"pipe":"M-3 -2 C27 -4 58 0 98 -2 Q104 -2 104 4 C102 31 106 65 104 103","extras":[]}
+  },
+  "frontBed5": {
+    "dims": "Irregular · patio point to boundary wall",
+    "shape": {"kind":"polygon","points":"880,170 958,170 958,475 827,475 827,386 760,372 760,292 815,292"},
+    "plantKey": "Front Bed 5",
+    "plants": [
+      ["frontBed5-mexican-orange-blossom","Mexican Orange Blossom","Choisya ternata 'Sundance'","Mid boundary bed — lime-yellow foliage"],
+      ["frontBed5-climber-unidentified","Shrub Rose (cultivar to confirm)","Rosa (Shrub Group; cultivar to confirm)","Boundary end of the bed — established shrub rose"],
+      ["frontBed5-bay-tree","Bay Tree","Laurus nobilis","Established standard in the boundary bed"],
+      ["frontBed5-japanese-skimmia","Japanese Skimmia","Skimmia japonica (cultivar and sex to confirm)","Established evergreen shrub beneath the boundary planting"],
+      ["frontBed5-hardy-fuchsia","Hardy Fuchsia (cultivar to confirm)","Fuchsia magellanica hybrid (cultivar to confirm)","Established flowering shrub in the boundary bed"],
+      ["frontBed5-clematis","Clematis (cultivar to confirm)","Clematis viticella (cultivar to confirm)","Twining through support at the boundary side"],
+      ["frontBed5-hydrangea-bloody-marie","Hydrangea Bloody Marie — label confirmed","Hydrangea paniculata Bloody Marie","Former Honeysuckle position at the open drive-side edge — added August 2026"],
+      ["frontBed5-euphorbia-ascot-petite","Euphorbia ‘Ascot Petite’ — label confirmed","Euphorbia × martinii ‘Ascot Petite’","Former Polar Passion position — added August 2026"],
+      ["frontBed4-flaming-silver","Flaming Silver","Pieris japonica 'Flaming Silver'","Moved from Front Bed 4 into the sheltered middle of Front Bed 5 in August 2026"],
+      ["frontBed4-astrantia-trio","Astrantia trio","Astrantia major 'Buckland', 'Claret' & 'Star of Love'","Three-plant group moved from Front Bed 4 to the wall-side pocket in Front Bed 5 in August 2026"],
+      ["frontBed5-pittosporum-tom-thumb","Pittosporum 'Tom Thumb'","Pittosporum tenuifolium 'Tom Thumb'","Compact dark-leaved evergreen in the July planting"],
+      ["frontBed5-gaura-gaudi-red","Gaura 'Gaudi Red'","Oenothera lindheimeri 'Florgaured' (Gaudi Red)","Sunny open pocket in the July planting"],
+      ["frontBed5-heather-bells-extra-special","Heather 'Bell's Extra Special'","Erica carnea 'Bell's Extra Special'","Front edge — golden winter heath added July 2026"],
+      ["frontBed5-heather-tib","Heather 'Tib'","Calluna vulgaris 'Tib'","Front edge — pink-flowered heather added July 2026"],
+      ["frontBed5-bell-heather-providence","Bell Heather ‘Providence’ — label confirmed","Daboecia cantabrica ‘Providence’","Front edge — matching plants to the left and right of the central planting"],
+      ["frontBed5-heather-leprechaun","Heather ‘Leprechaun’ — label confirmed","Calluna vulgaris ‘Leprechaun’","Front edge — low gold-and-pink heather added July 2026"],
+      ["frontBed5-heather-winter-chocolate","Heather 'Winter Chocolate'","Calluna vulgaris 'Winter Chocolate'","Front edge — colour-changing heather added July 2026"],
+      ["frontBed5-viola-rocky-purple-picotee","Viola 'Rocky Purple Picotee'","Viola cornuta 'Rocky Purple Picotee'","Beside the Astrantia trio and Heather 'Winter Chocolate' — added September 2026"],
+      ["frontBed5-ceratostigma-plumbaginoides","Ceratostigma","Ceratostigma plumbaginoides","Low front planting — blue-flowered groundcover added July 2026"],
+      ["frontBed5-hypericum-cultivar-to-confirm","Hypericum ‘Radiance’ — label confirmed","Hypericum ‘Radiance’","Mid-bed — compact St John's wort added July 2026"],
+      ["frontBed5-bluebell-creeper-sollya","Bluebell Creeper","Billardiera heterophylla (syn. Sollya heterophylla)","Against the warm brick wall — blue-flowered climber added July 2026"],
+      ["frontBed5-hebe-rhubarb-and-custard","Hebe 'Rhubarb and Custard'","Veronica 'Tull 302' (Rhubarb and Custard)","Mid-bed — variegated evergreen shrub added July 2026"],
+      ["frontBed5-salvia-salgoon-lake-blueberry","Salvia 'Salgoon Lake Blueberry'","Salvia 'Tl1016' (Salgoon Lake Blueberry)","Against the brick wall — upright blue salvia added July 2026"],
+      ["frontBed5-fern-jurassic-gold","Fern 'Jurassic Gold'","Dryopteris wallichiana 'Hollasic' (Jurassic Gold)","Location 13 — replaced the failed Little Devil in August 2026"]
+    ],
+    "pins": [
+      [1,"frontBed5-bluebell-creeper-sollya",90,4,4,null],
+      [2,"frontBed5-heather-bells-extra-special",72,4,4,null],
+      [3,"frontBed5-heather-tib",72,10,4,null],
+      [4,"frontBed5-ceratostigma-plumbaginoides",79,17,4.5,null],
+      [5,"frontBed5-bell-heather-providence",91,20,4.5,null],
+      [6,"frontBed5-hebe-rhubarb-and-custard",91,31,4.5,null],
+      [7,"frontBed4-flaming-silver",82,27,4,null],
+      [8,"frontBed5-heather-leprechaun",58,23,4,null],
+      [9,"frontBed5-hypericum-cultivar-to-confirm",56,30,6.5,null],
+      [10,"frontBed4-astrantia-trio",76,37,4,null],
+      [11,"frontBed5-bell-heather-providence",66,40,4.5,null],
+      [12,"frontBed5-salvia-salgoon-lake-blueberry",73,50,7.5,null],
+      [13,"frontBed5-fern-jurassic-gold",88,40,4,null],
+      [14,"frontBed5-heather-winter-chocolate",54,38,4,null],
+      [15,"frontBed5-gaura-gaudi-red",54,50,6,null],
+      [16,"frontBed5-euphorbia-ascot-petite",32,49,5.5,null],
+      [17,"frontBed5-hydrangea-bloody-marie",18,47,6.5,null],
+      [18,"frontBed5-pittosporum-tom-thumb",24,64,6.5,null],
+      [19,"frontBed5-bay-tree",47,59,11,null],
+      [20,"frontBed5-japanese-skimmia",54,74,8,null],
+      [21,"frontBed5-mexican-orange-blossom",65,89,12,null],
+      [22,"frontBed5-hardy-fuchsia",86,69,9,null],
+      [23,"frontBed5-clematis",90,90,6,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"pipe":"M104 -3 C102 22 105 45 103 64 C102 79 105 91 104 103","extras":[],"shared":[[[10,13],82,46],[[11,14],61,49]]}
+  },
+  "frontStone": {
+    "dims": "1.2m × 0.8m",
+    "shape": {"kind":"rect","x":547,"y":292,"w":72,"h":40},
+    "plantKey": "Front Stone Trough",
+    "plants": [
+      ["frontStone-hosta","Hosta ‘June’ — assumed","Hosta (Tardiana Group) ‘June’","Filling the stone trough"]
+    ],
+    "pins": [
+      [null,"frontStone-hosta",50,50,22,null]
+    ],
+    "containers": []
+  },
+  "frontArbutus": {
+    "dims": "Young tree · position marked September 2026",
+    "shape": {"kind":"circle","cx":558,"cy":272,"r":18},
+    "plantKey": "Front Strawberry Tree",
+    "plants": [
+      ["frontArbutus-arbutus-unedo","Arbutus unedo","Arbutus unedo","By the skinny brick wall, at the purple-circle position in the September plan"]
+    ],
+    "pins": [
+      [null,"frontArbutus-arbutus-unedo",50,50,26,null]
+    ],
+    "containers": []
+  },
+  "frontBoxHedge": {
+    "dims": "2m run",
+    "shape": {"kind":"rect","x":547,"y":87,"w":20,"h":114},
+    "plantKey": "Front Box Hedge",
+    "plants": [
+      ["frontBoxHedge-wall-cotoneaster-species-to-confirm","Cotoneaster ‘Coral Beauty’ — assumed","Cotoneaster × suecicus ‘Coral Beauty’","Arching screen against the house return wall"]
+    ],
+    "pins": [
+      [null,"frontBoxHedge-wall-cotoneaster-species-to-confirm",50,50,24,null]
+    ],
+    "containers": []
+  },
+  "frontHedge": {
+    "dims": "0.6m × 1.2m",
+    "shape": {"kind":"rect","x":502,"y":201,"w":37,"h":69},
+    "plantKey": null,
+    "plants": [],
+    "pins": [],
+    "containers": []
+  },
+  "frontApple": {
+    "dims": "≈0.8m × 1.8m",
+    "shape": {"kind":"rect","x":912,"y":577,"w":46,"h":102},
+    "plantKey": "Front Fruit Trees",
+    "plants": [
+      ["frontApple-apple-tree","Apple ‘Bramley’s Seedling’ — assumed","Malus domestica ‘Bramley’s Seedling’ · rootstock MM106 assumed","Bottom of the drive, by the boundary wall"],
+      ["frontApple-damson-tree","Damson Tree","Prunus domestica subsp. insititia (cultivar to confirm)","Beside the apple tree at the bottom of the drive"]
+    ],
+    "pins": [
+      [null,"frontApple-apple-tree",35,42,24,null],
+      [null,"frontApple-damson-tree",68,62,23,null]
+    ],
+    "containers": []
+  },
+  "frontPots": {
+    "dims": "Two pots · P1 and P2",
+    "shape": {"kind":"rect","x":912,"y":475,"w":46,"h":102},
+    "plantKey": "Front Pots",
+    "plants": [
+      ["frontPots-mixed-pot","Mixed Pot","Mixed seasonal planting — contents to confirm","P1 · left-hand pot against the boundary wall"],
+      ["frontPots-fuchsia-pot","Fuchsia Pot","Fuchsia cultivars — identities to confirm","P2 · right-hand pot against the boundary wall"]
+    ],
+    "pins": [
+      ["P1","frontPots-mixed-pot",30,50,19,null],
+      ["P2","frontPots-fuchsia-pot",70,50,22,null]
+    ],
+    "containers": [],
+    "irrigation": {"height":100,"pipe":"M104 -3 C102 22 105 45 103 64 C102 79 105 91 104 103","leads":{"P1":"M104 82 C88 86 69 88 55 82 C48 78 45 70 43 63"},"extras":[]}
+  },
+  "stairpots": {
+    "dims": "Three mixed containers",
+    "plantKey": "Stairs Pots",
+    "plants": [
+      ["stairpots-violas-pansies-group","Violas & Pansies · White Pot, Blue Pot & Can","Viola hybrids","White pot, blue pot and one tomato can grouped on the Steps"]
+    ],
+    "pins": [
+      ["P+C","stairpots-violas-pansies-group",50,50,30,null]
+    ],
+    "containers": []
+  },
+  "staircans": {
+    "dims": "Cluster of 3 cans",
+    "plantKey": "Stairs Cans",
+    "plants": [
+      ["staircans-violas-pansies-group","Violas & Pansies · Three-Can Cluster","Viola hybrids","Cluster of three repurposed tomato cans on the Steps"]
+    ],
+    "pins": [
+      ["C3","staircans-violas-pansies-group",50,50,30,null]
+    ],
+    "containers": []
+  },
+  "frontGateTree": {
+    "dims": "Canopy position approximate",
+    "shape": {"kind":"circle","cx":292,"cy":530,"r":27},
+    "plantKey": "Front Gate Tree",
+    "plants": [
+      ["frontGateTree-weeping-crab-apple","Weeping Crab Apple (cultivar to confirm)","Malus (weeping cultivar; 'Red Jade' is a best-fit possibility)","Beside the gateway, at the location marked on the July plan"]
+    ],
+    "pins": [
+      [null,"frontGateTree-weeping-crab-apple",50,50,30,null]
+    ],
+    "containers": []
+  },
+  "houseSittingRhipsalis": {
+    "dims": "Container specimen",
+    "marker": {"floor":"ground","x":700,"y":111},
+    "plantKey": "House · Sitting Room · Rhipsalis (species to confirm)",
+    "plants": [
+      ["house-sitting-rhipsalis","Rhipsalis (species to confirm)","Rhipsalis sp.","Hanging beside the sitting-room stair opening · purple star"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseSittingDracaena": {
+    "dims": "Container specimen",
+    "marker": {"floor":"ground","x":777,"y":149},
+    "plantKey": "House · Sitting Room / stair opening · Dracaena Bicolour Touffe",
+    "plants": [
+      ["house-sitting-dracaena-bicolour","Dracaena Bicolour Touffe","Dracaena marginata Bicolor type — assumed","Beside the split-level stair opening · green star"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseLandingCrassula": {
+    "dims": "Container specimen",
+    "marker": {"floor":"ground","x":905,"y":79},
+    "plantKey": "House · Bedroom-wing landing · Crassula 'Hottentot'",
+    "plants": [
+      ["house-landing-crassula-hottentot","Crassula 'Hottentot'","Crassula rupestris subsp. marnieriana type","Landing shelf above the split-level stair · orange star"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseKitchenPhilodendron": {
+    "dims": "Container specimen",
+    "marker": {"floor":"ground","x":263,"y":73},
+    "plantKey": "House · Kitchen / Dining · Philodendron (species to confirm)",
+    "plants": [
+      ["house-kitchen-philodendron","Philodendron (species to confirm)","Philodendron sp.","Kitchen / dining window · red star"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseLandingZamioculcas": {
+    "dims": "Container specimen",
+    "marker": {"floor":"ground","x":810,"y":225},
+    "plantKey": "House · Bedroom-wing landing · Zamioculcas",
+    "plants": [
+      ["house-landing-zamioculcas","Zamioculcas","Zamioculcas zamiifolia — assumed","Landing beside Bedroom 3 and the split-level stairs · blue star"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "houseSittingScindapsus": {
+    "dims": "Hanging container",
+    "marker": {"floor":"ground","x":695,"y":275},
+    "plantKey": "House · Sitting Room · Scindapsus",
+    "plants": [
+      ["house-sitting-scindapsus","Scindapsus (golden pothos, assumed)","Epipremnum aureum (assumed)","Hanging from the beam beside the sitting-room stairs; supplied floor-plan star"]
+    ],
+    "pins": [],
+    "containers": []
+  },
+  "GardenPlan.jsx 0 0 820 620": {
+    "geometry": [
+      "rect height=96 width=750 x=25 y=478",
+      "line x1=25 x2=775 y1=478 y2=478",
+      "line x1=226 x2=266 y1=478 y2=478",
+      "line x1=381 x2=451 y1=478 y2=478",
+      "path d=M 94 98 L 164 58 L 464 58 L 464 43 L 514 43 L 514 93 L 714 93 L 714 55 L 765 55 L 765 478",
+      "path d=M 94 98 L 94 202 M 94 245 L 94 478",
+      "line x1=94 x2=114 y1=245 y2=212",
+      "path d=M 94 313 L 194 313 L 194 333 L 334 333",
+      "path d=M 194 373 L 334 373 L 334 393",
+      "path d=M 334 243 L 334 393 M 474 243 L 474 478",
+      "line x1=348 x2=460",
+      "line x1=474 x2=774 y1=333 y2=333",
+      "DimH label=5m x1=214 x2=464 y=58",
+      "DimV label=2.6m x=222 y1=58 y2=188",
+      "DimH label=2.6m x1=104 x2=214 y=194",
+      "DimH label=1m x1=464 x2=514 y=100",
+      "DimV label=1m x=520 y1=43 y2=93",
+      "DimV label=3.1m x=88 y1=323 y2=478",
+      "DimH label=≈3m x1=334 x2=474 y=237",
+      "DimV label=3m x=328 y1=243 y2=393",
+      "DimH label=6m x1=474 x2=774 y=278",
+      "DimV label=1m x=780 y1=283 y2=333",
+      "DimH label=6m x1=474 x2=774 y=484",
+      "DimV label=≈3m x=468 y1=333 y2=478",
+      "DimH label=15m house edge x1=25 x2=775 y=591"
+    ]
+  },
+  "FrontGardenPlan.jsx 0 0 1000 730": {
+    "geometry": [
+      "path d=M 52 281 L 268 281 L 268 201 L 336 201 L 439 190 L 439 201 L 547 201 L 547 42 L 958 42 L 958 32 L 52 32 Z",
+      "polygon points=336,201 439,190 439,271 469,404 336,404",
+      "polyline points=336,201 336,404",
+      "polyline points=439,271 469,404",
+      "polygon points=440,272 539,272 539,292 547,292 547,372 619,372 619,430 472,430",
+      "polygon points=547,87 775,87 880,170 815,292 547,292",
+      "rect height=80 width=213 x=547 y=292",
+      "rect height=6 width=114 x=630 y=308",
+      "rect height=6 width=114 x=630 y=331",
+      "rect height=6 width=114 x=630 y=354",
+      "polygon points=619,372 760,372 827,386 827,475 619,475",
+      "rect height=91 width=8 x=539 y=201",
+      "path d=M 52 281 L 268 281 L 268 201 L 336 201 L 439 190 L 439 201 L 547 201 L 547 42 L 958 42",
+      "line x1=120 x2=222 y1=281 y2=281",
+      "line x1=346 x2=429 y1=200 y2=191",
+      "line x1=600 x2=660 y1=42 y2=42",
+      "line x1=700 x2=760 y1=42 y2=42",
+      "line x1=840 x2=895 y1=42 y2=42",
+      "path d=M 962 42 L 962 700",
+      "rect height=34 width=34 x=222 y=315"
+    ]
+  },
+  "HousePlan.jsx 0 0 1300 620": {
+    "geometry": [
+      "path d=M105 55 H1235 V312 H905 V460 H845 V505 H665 V520 H520 V590 H375 V312 H50 Z",
+      "path d=M335 55 V312",
+      "path d=M78 200 H198 V238",
+      "path d=M198 270 V312",
+      "path d=M292 55 H335 V166 H314",
+      "path d=M730 55 V122 M730 210 V312",
+      "path d=M824 122 V312 M824 122 H958",
+      "path d=M958 122 V312",
+      "path d=M958 122 H1110 V188 H1152 V312",
+      "path d=M1110 55 V188 M1110 188 H1235",
+      "path d=M375 312 H520 V590",
+      "path d=M520 312 H665 V460",
+      "path d=M665 312 V460",
+      "path d=M845 312 V460 M905 312 V460",
+      "path d=M845 365 H905",
+      "path d=M520 460 H665 M665 460 H845",
+      "path d=M145 55 H260 M430 55 H555 M615 55 H700 M855 55 H920 M990 55 H1060 M1150 55 H1205",
+      "path d=M75 185 L63 242 M50 260 L46 292",
+      "path d=M405 312 H470 M850 312 H905 M1010 312 H1070 M1180 312 H1210",
+      "path d=M705 505 H805 M555 590 H625",
+      "line y1=82 y2=158",
+      "path d=M326 106 H301 M301 106 L309 99 M301 106 L309 113",
+      "line x1=730 x2=824",
+      "path d=M777 303 V282 M777 282 L770 290 M777 282 L784 290",
+      "line y1=465 y2=515",
+      "path d=M555 495 H626 M626 495 L617 488 M626 495 L617 502",
+      "path d=M590 465 L645 515 M610 465 L665 515",
+      "path d=M198 238 A34 34 0 0 1 232 272",
+      "path d=M335 95 A38 38 0 0 0 297 57",
+      "path d=M730 122 L704 148 L730 174 L704 200 L730 226",
+      "path d=M824 122 A34 34 0 0 0 858 156",
+      "path d=M958 122 A34 34 0 0 0 924 156",
+      "path d=M1110 122 A34 34 0 0 0 1076 156",
+      "path d=M1152 230 A34 34 0 0 1 1186 264",
+      "path d=M665 338 A36 36 0 0 0 629 374",
+      "path d=M845 344 A34 34 0 0 1 811 378",
+      "path d=M845 414 A34 34 0 0 0 811 448",
+      "path d=M720 460 A38 38 0 0 1 758 422"
+    ]
+  },
+  "HousePlan.jsx 0 0 480 260": {
+    "geometry": [
+      "rect height=168 width=396 x=42 y=42",
+      "path d=M334 144 H438 M334 144 V210",
+      "path d=M58 68 H422 M58 184 H334",
+      "line y1=150 y2=205",
+      "path d=M425 158 L360 198 M360 198 L370 198 M360 198 L364 188",
+      "path d=M118 42 H190 M245 42 H315"
+    ]
+  }
+}

@@ -1,0 +1,268 @@
+/* Oak Lodge — folio, photo timeline and shared viewer */
+.bed-detail {
+  padding: 10px clamp(4px, 3vw, 42px) 30px;
+  overflow-wrap: anywhere;
+}
+.bed-detail :is(h1, h2) { scroll-margin-top: 16px; }
+.bed-detail h2.t-stamp { margin: 0; font-weight: 400; }
+.bed-back-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.bed-back-row .inkbtn { padding-inline: 0; }
+.bed-detail footer { margin: 44px 0 0; border-top: 1px dashed var(--hairline); }
+.bed-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27%;
+  gap: 6%;
+  align-items: center;
+}
+.bed-head-text .t-stamp { color: var(--accent); }
+.bed-head-text h1 { margin: 8px 0; font-size: clamp(38px, 5vw, 60px); color: var(--forest); letter-spacing: -.03em; }
+.bed-where { font-size: clamp(21px, 2vw, 26px); line-height: 1.15; color: var(--pencil); }
+.bed-desc { max-width: 65ch; font-size: 19px; line-height: 1.45; margin: 16px 0 0; }
+.bed-detail .polaroid { margin: 0; padding-bottom: 14px; }
+.bed-detail .polaroid .tape { left: calc(50% - 35px); top: -9px; transform: rotate(-3deg); }
+.bed-cover { transform: rotate(2deg); }
+.bed-cover .frame { aspect-ratio: 6 / 5; }
+.bed-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 3vw, 34px);
+  border-block: 1px solid var(--hairline);
+  margin: 24px 0 14px;
+}
+.bed-jumps:empty { display: none; }
+.bed-jumps button,
+.bed-months button,
+.bed-zoom {
+  border: 0;
+  min-height: 44px;
+  background: transparent;
+  padding: 8px 0;
+  color: var(--green);
+  font: 12px/1.4 var(--type);
+  cursor: pointer;
+}
+.bed-jumps button { font: 600 18px/1.2 var(--serif); }
+.bed-jumps button::after { content: " ↓"; }
+.bed-jumps button:hover, .bed-zoom:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.bed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 38px);
+  align-items: start;
+}
+.bed-map-toolbar,
+.bed-plants-col h2 {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bed-zoom { flex-shrink: 0; }
+.bed-map-frame { padding: 10px; border: 1px solid var(--hairline); }
+.bed-map-scroll { overflow: auto; overscroll-behavior-inline: contain; }
+.bed-map-scroll[data-enlarged="true"] { max-height: min(54vh, 540px); }
+.bed-map-scroll[data-enlarged="true"] svg { min-width: 830px; }
+.bed-map-hint { margin: 10px 0 0; min-height: 1.15em; color: var(--pencil); font-size: 19px; line-height: 1.15; }
+/* A transform based on the entire SVG can move a marker out from under
+   the pointer. The final selection ring is painted above all canopies. */
+.bed-detail .plant-pin { transform: none; }
+.bed-detail .plant-pin-glow { pointer-events: none; }
+.bed-detail .plant-pin.is-pending { cursor: default; }
+.bed-overlap { border-top: 1px dotted var(--hairline); margin-top: 8px; padding-top: 10px; }
+.bed-overlap button {
+  display: block;
+  background: none;
+  border: 0;
+  min-height: 40px;
+  padding: 4px 0;
+  color: var(--green);
+  font: 600 17px/1.15 var(--serif);
+  cursor: pointer;
+  text-align: left;
+}
+.bed-overlap button:hover { text-decoration: underline; }
+.irrigation-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dotted var(--hairline);
+}
+.irrigation-key-item { display: inline-flex; align-items: center; gap: 6px; }
+.irrigation-key-line { display: inline-block; width: 25px; height: 0; }
+.irrigation-key-main { border-top: 4px solid var(--irrigation-main); }
+.irrigation-key-dropper { border-top: 2px solid var(--irrigation-dropper); }
+.irrigation-key-sprinkler { border-top: 2px dashed var(--irrigation-sprinkler); }
+.irrigation-key-none { border-top: 2px dotted var(--pencil); }
+
+.bed-detail :is(.plant-list, .container-list) { list-style: none; margin: 0; padding: 0; }
+.container-list-section { margin-bottom: 18px; }
+.bed-detail :is(.container-row, .plant-row) {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px;
+  border: 0;
+  border-bottom: 1px dotted var(--hairline);
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+.bed-detail :is(.plant-row, .container-row):is(:hover, :focus-visible, .is-hover) {
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.bed-detail :is(.plant-row, .container-row):is(:hover, :focus-visible) .plant-arrow { color: var(--accent); }
+.container-marker {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0;
+  border: 1px dashed var(--pencil); border-radius: 50%; color: var(--accent);
+}
+.bed-plant-photo {
+  width: clamp(46px, 5vw, 62px);
+  aspect-ratio: 4 / 5;
+  flex-shrink: 0;
+  object-fit: cover;
+  outline: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
+  outline-offset: 2px;
+}
+.bed-detail :is(.container-name-block, .plant-name-block) { min-width: 0; display: grid; gap: 3px; }
+.bed-detail :is(.container-name, .plant-name) { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.15; }
+.bed-detail .t-latin { font-size: 17px; line-height: 1.2; }
+.plant-group-label {
+  margin: 22px 0 4px; padding-bottom: 6px; border-bottom: 1px dashed var(--hairline);
+}
+.plant-group-label:first-child { margin-top: 0; }
+.bed-detail .plant-title-no { font: 13px var(--type); color: var(--accent); vertical-align: .15em; }
+.bed-detail .plant-pos { font-size: 16px; line-height: 1.2; color: var(--pencil); }
+.bed-detail .plant-arrow { margin-left: auto; color: var(--pencil); font-size: 22px; }
+.bed-unplaced { margin: 0 0 10px; font-style: italic; }
+
+.bed-photos { margin: 54px 0 0; }
+.bed-photos h2 { font-size: clamp(32px, 3vw, 42px); margin: 0 0 18px; }
+.bed-photos h3 { font-weight: 400; margin: 18px 0; }
+.bed-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  border-block: 1px solid var(--hairline);
+}
+.bed-months button { color: var(--ink-soft); padding-inline: 10px; font: 500 14px var(--ui); }
+.bed-months button small { font-size: 12px; }
+.bed-months button:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.bed-months button[aria-pressed="true"] { color: var(--paper); background: var(--green); }
+.photo-scatter {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 32px 24px;
+  padding: 12px 0;
+  align-items: start;
+}
+.photo-scatter .polaroid:nth-child(odd) { transform: rotate(-1deg); }
+.photo-scatter .polaroid:nth-child(even) { transform: rotate(1deg); }
+.photo-scatter .polaroid:nth-child(3n) { transform: rotate(.35deg); }
+.photo-scatter .polaroid .frame { aspect-ratio: 4 / 5; }
+.photo-scatter .polaroid .caption { line-height: 1.18; }
+.photo-scatter .caption .t-mono { display: block; margin-bottom: 6px; }
+.polaroid--archive:not(:hover, :focus-within) img { filter: sepia(35%); }
+.photo-open-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.photo-open-btn:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; }
+@media (min-width: 940px) and (min-height: 820px) {
+  .bed-map-col { position: sticky; top: 84px; }
+}
+@media (max-width: 939px) {
+  .bed-grid { grid-template-columns: minmax(0, 1fr); }
+  .bed-map-col { width: 100%; max-width: 580px; justify-self: center; }
+}
+@media (max-width: 700px) {
+  .bed-detail { padding-inline: 0; }
+  .bed-back-row .t-stamp { display: none; }
+  .bed-head { display: block; }
+  .bed-cover { display: none; }
+  .bed-jumps { margin: 18px 0 8px; gap: 0 14px; }
+  .bed-jumps button { font-size: 16px; }
+  .bed-jumps button::after { content: ""; }
+  .bed-detail :is(.container-row, .plant-row) { gap: 12px; }
+  .bed-detail footer .inkbtn { font-size: 19px; }
+  .bed-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .bed-months button { padding-inline: 4px; }
+  .bed-months button:last-child:nth-child(odd) { grid-column: span 2; }
+  .photo-scatter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .photo-scatter .polaroid:only-child { grid-column: span 2; }
+  .photo-scatter .polaroid .caption { font-size: 17px; }
+  .photo-scatter .polaroid .frame { aspect-ratio: 1; }
+  .photo-scatter .polaroid:only-child .frame { aspect-ratio: 4 / 5; }
+}
+@media (max-width: 380px) {
+  .bed-jumps { gap: 0 9px; }
+  .bed-detail .plant-arrow { display: none; }
+  .bed-detail .bed-plant-photo { width: 40px; }
+}
+
+/* Fit an entire photograph between the controls and its caption, including
+   on a phone in landscape. Keep contrast independent of the page palette. */
+.lightbox.oak-lightbox {
+  background: rgba(20, 22, 17, .97);
+  color: #f3ecda;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.oak-lightbox .lightbox-panel {
+  display: block;
+  width: min(100%, 1280px);
+  height: 100vh;
+  height: 100dvh;
+  padding: max(6px, env(safe-area-inset-top)) 12px max(6px, env(safe-area-inset-bottom));
+}
+.album-viewer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 100%;
+}
+.album-viewer :is(.t-hand, .t-mono) { color: inherit; }
+.album-viewer button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #f3ecda80;
+  min-width: 46px;
+  min-height: 46px;
+  cursor: pointer;
+  font: 13px var(--type);
+  padding: 4px 10px;
+}
+.album-viewer button:hover { background: #f3ecda1f; }
+.album-viewer button:focus-visible { outline-color: currentColor; }
+.album-tools,
+.album-navigation { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.album-tools button { flex-shrink: 0; }
+.album-image { display: flex; align-items: center; justify-content: center; touch-action: pan-y pinch-zoom; }
+.album-image img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: none; }
+.album-image .imgfallback { color: inherit; }
+.album-navigation button { font: 24px var(--serif); }
+.album-caption { text-align: center; flex: 1; max-height: 22vh; overflow: auto; }
+.album-caption span { display: block; }
+.album-caption .t-hand { font-size: clamp(19px, 2vw, 24px); line-height: 1.2; }
+@media (max-height: 460px) {
+  .album-viewer { gap: 4px; }
+  .album-caption span { display: inline; margin-right: 10px; }
+}

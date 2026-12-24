@@ -12,7 +12,7 @@ window.OAK = (function () {
       dims: "2.6m × 2.6m",
       where: "Corner by the gate, upper level",
       desc:
-        "Raised timber-edged bed dominated by a purple-leaved Japanese Maple. In September, Skimmia 'Double Diamond' and the Fuchsia and fern from Hanging Basket 3 moved into the sheltered planting beneath it. Wisley Vanilla Nemesia and Gaillardia joined Bed 1 from Back Bed 4 in October 2026; their new map pockets are approximate pending a closer planting record.",
+        "A purple-leaved Japanese maple shades this raised timber bed. Skimmia ‘Double Diamond’ moved here in September. In October 2026, Pernettya Pink (cultivar to confirm) and Solanum ‘Jupiter’ (name supplied) replaced the Fuchsia and fern. Nemesia ‘Wisley Vanilla’ and Gaillardia came from Back Bed 4. The four October positions on the map are approximate.",
       shape: {
         kind: "polygon",
         points: "94,98 164,58 214,58 214,188 104,188 94,168",
@@ -41,7 +41,7 @@ window.OAK = (function () {
       dims: "≈2.8m × 0.8m",
       where: "Lower level, running east from Bed 2",
       desc:
-        "The horizontal arm split from the former T-shaped Bed 2. Sedum 'Rose Carpet', four Spiraea, assumed Evergreen Candytuft, Centaurea, an inherited rose, assumed Variegated Lesser Periwinkle, the Weeping Cherry and yellow Corydalis share the wall run.",
+        "This narrow border runs east from Bed 2. Four ‘Double Play Big Bang’ Spiraeas grow in a line with ‘Magic Carpet’. Sedum ‘Rose Carpet’, Centaurea, an inherited rose and a weeping cherry share the border. The evergreen candytuft, variegated lesser periwinkle and yellow corydalis are tentative identifications.",
       shape: { kind: "rect", x: 194, y: 333, w: 140, h: 40 },
       color: "#7f9b58",
       labelXY: [264, 351],
@@ -67,7 +67,7 @@ window.OAK = (function () {
       dims: "≈1m × 4m",
       where: "Right boundary wall, upper",
       desc:
-        "Long boundary bed against the right wall. Wisteria and rose rise above the New Zealand Flax and Cabbage Tree. The big pot was refreshed in September with the Gaultheria moved from the stairs and a mixed Viola-and-Pansy display.",
+        "Wisteria and a rose climb the right boundary wall above the cabbage tree and a plant provisionally identified as Yucca ‘Color Guard’. In September, Gaultheria moved from the steps to the big pot, alongside a mix of violas and pansies.",
       shape: {
         kind: "polygon",
         points: "715,55 765,55 765,283 673,283 673,233 715,233",
@@ -96,7 +96,7 @@ window.OAK = (function () {
       dims: "3m × 3m",
       where: "Connecting upper and lower",
       desc:
-        "Block paving with brick edging, several levels stepping down. The Cercis, Viburnum, Skimmia, Abelia, two little pots, Candy House wall pot, refreshed white-and-blue pot group and tomato-can cluster are catalogued together in this folio. Abelia 'Raspberry Profusion' took the Echinacea's blue pot in the November 2026 update.",
+        "Block paving with brick edging, several levels stepping down. The Cercis, Viburnum, Skimmia, Abelia, two little pots, Phormium wall pot, refreshed white-and-blue pot group and tomato-can cluster are catalogued together in this folio. Abelia 'Raspberry Profusion' took the Echinacea's blue pot in the November 2026 update.",
       shape: { kind: "rect", x: 334, y: 243, w: 140, h: 150 },
       color: "#6e6e5e",
       labelXY: [404, 344],
@@ -162,7 +162,7 @@ window.OAK = (function () {
       dims: "Medium blue pot",
       where: "Immediately south of the Cercis Pot",
       desc:
-        "The former Nemesia Pot now sits just south of the Cercis and holds Skimmia japonica 'Cleopatra' with trailing Hedera helix 'Yellow Ripple'.",
+        "Just south of the Cercis, Skimmias ‘Cleopatra’ and ‘Antarctica’ share the blue pot with three ‘Rocky Purple Picotee’ violas. The ‘Yellow Ripple’ ivy moved into a hanging basket in September 2026.",
       shape: { kind: "circle", cx: 354, cy: 265, r: 13 },
       color: "#2b5c9e",
       labelXY: [355, 291],
@@ -282,11 +282,11 @@ window.OAK = (function () {
     },
     wallpot1: {
       id: "wallpot1",
-      title: "Wall Pot — Candy House",
+      title: "Wall Pot — Phormium",
       badge: "Stair wall pot",
       dims: "Small pot",
       where: "Lower-right corner of the steps",
-      desc: "A small pot moved to the lower-right corner of the steps in July 2026, planted with Candy House Mix — a tumbling mix of colourful trailing flowers for long season colour.",
+      desc: "Phormium ‘Flamingo’ replaced the Candy House Calibrachoa here in September 2026. The small pot sits at the lower-right corner of the steps.",
       shape: { kind: "circle", cx: 461, cy: 381, r: 10 },
       color: "#c06a2a",
       labelXY: [405, 382],
@@ -429,7 +429,7 @@ window.OAK = (function () {
       dims: "≈3.2m at the wall · wraps the corner to ~2.2m deep",
       where: "Under the ensuite window, wrapping the corner down to the knee",
       desc:
-        "A foliage-rich corner border beneath the ensuite window, wrapping down the return wall to the knee. Two David Austin climbing roses rise above two mixed three-plant Physocarpus clusters, the moved Purple Gem, Rhododendron 'Libretto', Azaleas 'Silvester' and 'Lotte', new Hydrangea 'Petite Star' in Polar Passion's former position and blue Festuca. Nemesia 'Lady Penelope', Dahlia 'Tampico', Verbena 'Margaret's Memory' and a three-plant Calluna mix add late colour beside Achillea; the established Photinia canopy remains at the return-wall side.",
+        "Two climbing roses rise above two groups of Physocarpus beneath the ensuite window. Hydrangea ‘Petite Star’ took the place of Pieris ‘Polar Passion’ in October 2026. Two plants from the Calluna Trio Mix remain near the tree provisionally identified as Photinia. Dahlia, Verbena and Achillea add late colour.",
       shape: { kind: "polygon", points: "775,42 958,42 958,170 880,170 775,88" },
       color: "#77613f",
       labelXY: [867, 106],
@@ -442,7 +442,7 @@ window.OAK = (function () {
       dims: "Irregular · patio point to boundary wall",
       where: "From the steps out to the brick boundary wall",
       desc:
-        "The whole area right of the steps — bounded by the patio's arrow-point diagonals, the timber steps' east edge, and the brick boundary wall. Golden Choisya, the retained shrub rose, bay, skimmia, hardy fuchsia and clematis share the bed with heathers, Pittosporum, Gaura, Sollya, Ceratostigma, Hypericum, Hebe and Salvia. August brought the moved Astrantia trio and Pieris 'Flaming Silver', plus Hydrangea 'Bloody Marie', Euphorbia 'Ascot Petite' and a spare Little Devil; the Honeysuckle and Cherry Laurel were removed.",
+        "This bed follows the brick boundary wall to the right of the steps. A shrub rose, golden Choisya, bay and Skimmia share the border with the heathers. The ‘Jurassic Gold’ fern replaced the failed ‘Little Devil’ at position 13 in August. In September, Viola ‘Rocky Purple Picotee’ joined the Astrantia trio and ‘Winter Chocolate’ heather.",
       shape: { kind: "polygon", points: "880,170 958,170 958,475 827,475 827,386 760,372 760,292 815,292" },
       color: "#587a3a",
       labelXY: [860, 330],
@@ -3591,7 +3591,6 @@ window.OAK = (function () {
         { src: "images/may-2026/bed2-6.webp",      caption: "From patio" },
       ],
       bed3: [
-        { src: "images/aug-2026-pot-update/bed3-spiraea-magic-carpet-1.jpeg", caption: "Magic Carpet newly added to the Bed 3 Spiraea line" },
         { src: "images/may-2026/bed2-kitchen.jpg", caption: "Horizontal border from the patio kitchen" },
         { src: "images/may-2026/bed2-steps.jpg",   caption: "Horizontal border from the steps" },
         { src: "images/may-2026/bed2-south1.jpg",  caption: "Wall-gap border, south angle" },
@@ -3611,7 +3610,7 @@ window.OAK = (function () {
         { src: "images/may-2026/stone-bed.jpg",         caption: "Overview" },
         { src: "images/may-2026/stone-bed-wide.jpg",    caption: "From the patio" },
         { src: "images/may-2026/stone-bed-detail1.jpg", caption: "Phormium & houseleeks" },
-        { src: "images/may-2026/stone-bed-detail2.jpg", caption: "Cordyline Red Star" },
+        { src: "images/may-2026/stone-bed-detail2.jpg", caption: "Dark foliage by the decking" },
         { src: "images/may-2026/stone-bed-5.webp",      caption: "Stone bed & decking" },
         { src: "images/may-2026/stone-bed-6.webp",      caption: "From above" },
         { src: "images/may-2026/stone-bed-wide-2.webp", caption: "Wide, from patio" },
@@ -3726,11 +3725,11 @@ window.OAK = (function () {
         { src: "images/june-2026/rose.webp",     caption: "Rose" },
         { src: "images/june-2026/lavender.webp", caption: "Lavender" },
         { src: "images/june-2026/yucca.webp",    caption: "Yucca" },
-      ],
-      stone: [
         { src: "images/june-2026/cordyline-1.webp",   caption: "Cordyline" },
         { src: "images/june-2026/cordyline-2.webp",   caption: "Cordyline — mid-shot" },
         { src: "images/june-2026/cordyline-3.webp",   caption: "Cordyline — close-up" },
+      ],
+      stone: [
         { src: "images/june-2026/houseleeks-1.webp",  caption: "Houseleeks" },
         { src: "images/june-2026/houseleeks-2.webp",  caption: "Houseleeks — rosettes" },
         { src: "images/june-2026/stonecrop-1.webp",   caption: "Stonecrop" },
@@ -3909,9 +3908,6 @@ window.OAK = (function () {
       frontBed4: [
         { src: "images/jul-2026/front-260725-bed-3-4-5-pano.webp", caption: "Panorama across Front Beds 3, 4 and 5" },
         { src: "images/jul-2026/front-260725-bed-4-5-pano.webp", caption: "Panorama across Front Beds 4 and 5" },
-        { src: "images/aug-2026-small-changes/front-bed4-calluna-trio-1.jpeg", caption: "Calluna Trio Mix planted in the former Delosperma pocket" },
-        { src: "images/aug-2026-small-changes/front-bed4-calluna-trio-2.jpeg", caption: "Mixed pink, white and lime-green Calluna flowers" },
-        { src: "images/aug-2026-small-changes/front-bed4-calluna-trio-3.jpeg", caption: "The three Calluna plants together" },
         { src: "images/jul-2026/front-bed-4-roses.jpeg", caption: "Front Bed 4 cleared, composted and planted with the two climbing roses" },
         { src: "images/jul-2026/rose-the-pilgrim.jpeg", caption: "The Pilgrim — soft yellow David Austin climbing rose" },
         { src: "images/jul-2026/rose-the-generous-gardener.jpeg", caption: "The Generous Gardener — pale pink David Austin climbing rose" },
@@ -3952,9 +3948,9 @@ window.OAK = (function () {
         { src: "images/jul-2026/front-260725-bed-5-honey-suckle.webp", caption: "Established honeysuckle" },
         { src: "images/jul-2026/front-260725-bed-5-japanese-skimmia-2-1.webp", caption: "Japanese skimmia — corrected from the former bay-tree label" },
         { src: "images/jul-2026/front-260725-bed-5-japanese-skimmia-2-2.webp", caption: "Japanese skimmia foliage and habit" },
-        { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-1.webp", caption: "Pieris 'Polar Passion'" },
+        { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-1.webp", caption: "Pieris ‘Polar Passion’ with its label" },
         { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-2.webp", caption: "Pieris 'Polar Passion' foliage" },
-        { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-3.webp", caption: "Pieris 'Polar Passion' label and planting" },
+        { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-3.webp", caption: "Polar Passion foliage detail" },
         { src: "images/jul-2026/front-260725-bed-5-pittosporum-tenuifolium-tom-thumb-1.webp", caption: "Pittosporum 'Tom Thumb'" },
         { src: "images/jul-2026/front-260725-bed-5-pittosporum-tenuifolium-tom-thumb-2.webp", caption: "Pittosporum 'Tom Thumb' foliage" },
         { src: "images/jul-2026/front-260725-bed-5-pittosporum-tenuifolium-tom-thumb-3.webp", caption: "Pittosporum 'Tom Thumb' in the bed" },
@@ -4029,6 +4025,7 @@ window.OAK = (function () {
         { src: "images/aug-2026-photo-audit/bed2-butterfly-bush-1.jpeg", caption: "The established Butterfly Bush in Bed 2" },
       ],
       bed3: [
+        { src: "images/aug-2026-pot-update/bed3-spiraea-magic-carpet-1.jpeg", caption: "Magic Carpet newly added to the Bed 3 Spiraea line" },
         { src: "images/aug-2026-big-changes/bed2-sedum-rose-carpet-planted.webp", caption: "Sedum 'Rose Carpet' at Bed 3 position 1" },
         { src: "images/aug-2026-big-changes/bed2-sedum-rose-carpet-label.webp", caption: "Retained Sedum 'Rose Carpet' label" },
         { src: "images/aug-2026-photo-audit/bed3-rose-inherited-1.jpeg", caption: "Yellow flowers and buds on the inherited Bed 3 Rose" },
@@ -4827,7 +4824,7 @@ window.OAK = (function () {
       { name: "Little Pot 1", marker: "L1", zoneKey: "littlepot1", x: 83, y: 46, r: 6, hue: 240 },
       { name: "Stairs Pots & Can", marker: "P+C", zoneKey: "stairpots", x: 48, y: 52, r: 8, hue: 275 },
       { name: "Three-Can Cluster", marker: "C3", zoneKey: "staircans", x: 31, y: 67, r: 7, hue: 35 },
-      { name: "Wall Pot — Candy House", marker: "W", zoneKey: "wallpot1", x: 83, y: 86, r: 6, hue: 350 },
+      { name: "Wall Pot — Phormium", marker: "W", zoneKey: "wallpot1", x: 83, y: 86, r: 6, hue: 350 },
     ],
     lounge: [
       { name: "Hanging Baskets 1 & 2", marker: "B12", zoneKey: "baskets", x: 20, y: 80, r: 9, hue: 25 },
@@ -4865,6 +4862,9 @@ window.OAK = (function () {
   // names are attached explicitly to the photographed specimen only.
   const PLANT_PHOTOS_BY_ID = {};
   Object.entries(PLANT_PHOTOS).forEach(([plantName, entries]) => {
+    // The June lavender was removed from the back garden. The surviving
+    // Front Bed 1 lavender has its own July photograph.
+    if (plantName === "Lavender") return;
     const matches = Object.values(PLANT_ID_BY_ZONE_AND_NAME)
       .map((names) => names[plantName])
       .filter(Boolean);
@@ -5093,9 +5093,9 @@ window.OAK = (function () {
     { src: "images/jul-2026/front-260725-bed-5-honey-suckle.webp", caption: "Established honeysuckle" },
   ]);
   PLANT_PHOTOS_BY_ID["frontBed5-pieris-polar-passion"] = julyJournal([
-    { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-1.webp", caption: "Pieris 'Polar Passion'" },
+    { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-1.webp", caption: "Pieris ‘Polar Passion’ with its label" },
     { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-2.webp", caption: "Evergreen foliage" },
-    { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-3.webp", caption: "Plant and retained label" },
+    { src: "images/jul-2026/front-260725-bed-5-pieris-japonica-polar-passion-3.webp", caption: "Polar Passion foliage detail" },
   ]);
   PLANT_PHOTOS_BY_ID["frontBed5-pieris-polar-passion"].unshift({ month: "aug-2026", label: "August 2026", photos: [{ src: "images/aug-2026-small-changes/front-bed4-pieris-polar-passion-move-1.jpeg", caption: "Moved into Front Bed 4" }] });
   PLANT_PHOTOS_BY_ID["frontBed4-dahlia-tampico"] = [{ month: "aug-2026", label: "August 2026", photos: [{ src: "images/aug-2026-small-changes/front-bed4-dahlia-tampico-1.jpeg", caption: "Dahlia 'Tampico' newly planted" }] }];
@@ -5340,9 +5340,8 @@ window.OAK = (function () {
     PLANT_PHOTOS_BY_ID[id] = [{ month: "nov-2026", label: "November 2026 update", photos }, ...(PLANT_PHOTOS_BY_ID[id] || [])];
   });
 
-  // Cards and galleries use lightweight display derivatives. Originals stay
-  // available for the full-screen lightboxes, and components fall back to
-  // them automatically if a newly added thumbnail has not been generated yet.
+  // Small WebP copies serve lists and galleries. photo-display.js selects
+  // metadata-free enlargements and fallbacks for the full-screen viewer.
   const thumbnailFor = (src) => {
     if (!src || !src.startsWith("images/") || src.startsWith("images/thumbs/")) return src;
     return src
