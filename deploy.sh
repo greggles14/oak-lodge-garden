@@ -108,4 +108,4 @@ git push origin main
 
 echo ""
 echo "✅ Deployed. Live in ~1 minute:"
-echo "   https://gymshark-brad.github.io/oak-lodge-garden/"
+echo "   https://greggles14.github.io/oak-lodge-garden/"

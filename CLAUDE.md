@@ -8,8 +8,8 @@ Read this before doing anything. It contains everything needed to work on this p
 
 A personal interactive garden journal for Oak Lodge, Bromsgrove. Built and maintained by Brad (b.h.). Documents the garden layout, plant inventory, monthly photos, and care information. Not commercial — a personal project.
 
-**Live site:** https://gymshark-brad.github.io/oak-lodge-garden/
-**GitHub repo:** https://github.com/Gymshark-Brad/oak-lodge-garden
+**Live site:** https://greggles14.github.io/oak-lodge-garden/
+**GitHub repo:** https://github.com/greggles14/oak-lodge-garden
 **Hosting:** GitHub Pages (static, no server-side anything)
 
 ---
@@ -295,8 +295,8 @@ Paste this at the start:
 
 ```
 I'm working on my Oak Lodge garden journal.
-Repo: https://github.com/Gymshark-Brad/oak-lodge-garden
-Live site: https://gymshark-brad.github.io/oak-lodge-garden/
+Repo: https://github.com/greggles14/oak-lodge-garden
+Live site: https://greggles14.github.io/oak-lodge-garden/
 Context file: read CLAUDE.md in the repo root before anything else.
 
 Today I want to: [DESCRIBE THE FEATURE OR FIX]

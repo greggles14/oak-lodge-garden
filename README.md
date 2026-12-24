@@ -2,7 +2,7 @@
 
 Personal interactive garden journal for Oak Lodge, Bromsgrove. The static React site documents the garden layout, its plant inventory, care guidance, seasonal work and monthly photographs.
 
-**Live site:** https://gymshark-brad.github.io/oak-lodge-garden/
+**Live site:** https://greggles14.github.io/oak-lodge-garden/
 
 ## Data and exports
 

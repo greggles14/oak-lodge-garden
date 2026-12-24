@@ -3,8 +3,8 @@
 Quick reference for how this site is managed and deployed.
 
 ## The site
-- **Live:** https://gymshark-brad.github.io/oak-lodge-garden/
-- **Repo:** https://github.com/Gymshark-Brad/oak-lodge-garden
+- **Live:** https://greggles14.github.io/oak-lodge-garden/
+- **Repo:** https://github.com/greggles14/oak-lodge-garden
 - **What it is:** Personal interactive garden journal. Static site on GitHub Pages — React 18 + Babel standalone, no build step, no npm. `data.js` is the single source of truth. Full context lives in `CLAUDE.md`.
 
 ## How deploying works

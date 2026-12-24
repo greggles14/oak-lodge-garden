@@ -4,8 +4,8 @@
 
 An interactive garden journal for Oak Lodge, a private home in Bromsgrove. The owner (Brad) wants to document and track his garden over time -- plant inventory, monthly photos, care information, and a visual plan of the layout. This is a personal project, not commercial.
 
-**Live site:** https://gymshark-brad.github.io/oak-lodge-garden/
-**GitHub repo:** https://github.com/Gymshark-Brad/oak-lodge-garden
+**Live site:** https://greggles14.github.io/oak-lodge-garden/
+**GitHub repo:** https://github.com/greggles14/oak-lodge-garden
 **Hosted via:** GitHub Pages (public repo, free hosting)
 
 ---
