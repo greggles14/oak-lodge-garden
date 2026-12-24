@@ -13,3 +13,12 @@ images/October Birthday Plants/
 
 # November camera originals and annotated plan; public copies use nov-2026/.
 images/November Update/
+
+# Private comparison, no photo intake or OS camera sidecars in a deployment.
+/compare/
+*.[Hh][Ee][Ii][Cc]
+*.[Hh][Ee][Ii][Ff]
+*.[Xx][Mm][Pp]
+*.[Aa][Aa][Ee]
+*.jpg_original
+*.jpeg_original

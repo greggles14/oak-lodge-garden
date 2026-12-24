@@ -34,29 +34,10 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
-# 6. Reject source-camera formats and unexpectedly large new files before a
-#    commit can be created. Existing tracked originals are unaffected.
-MAX_NEW_FILE_BYTES=$((12 * 1024 * 1024))
-while IFS= read -r -d '' path; do
-  case "$path" in
-    *.heic|*.HEIC|*.heif|*.HEIF|*.dng|*.DNG|*.cr2|*.CR2|*.nef|*.NEF|*.arw|*.ARW|*.psd|*.PSD|*.tif|*.TIF|*.tiff|*.TIFF)
-      echo ""
-      echo "Deployment stopped: unexpected raw/source image: $path"
-      echo "Convert it to JPEG or WebP and keep the camera original in the external photo archive."
-      exit 1
-      ;;
-  esac
-
-  if [ -f "$path" ]; then
-    file_bytes=$(wc -c < "$path" | tr -d ' ')
-    if [ "$file_bytes" -gt "$MAX_NEW_FILE_BYTES" ]; then
-      echo ""
-      echo "Deployment stopped: new file exceeds the 12 MiB safety limit: $path"
-      echo "Size: $((file_bytes / 1024 / 1024)) MiB. Compress it or review the asset deliberately."
-      exit 1
-    fi
-  fi
-done < <(git diff --cached --name-only --diff-filter=AM -z)
+# 6. Check the staged image contents and keep the existing file size limit.
+# The tree must stay unchanged while the journal checkpoint is on screen.
+reviewed_tree=$(git write-tree)
+python3 check-photo-privacy.py
 
 echo ""
 echo "Staged deployment summary"
@@ -99,7 +80,11 @@ case "${JOURNAL_WORTHY:-n}" in
     ;;
 esac
 
-# 8. Commit (use the message you passed, or a timestamped default)
+# 8. Commit only the files that passed the privacy and journal checks.
+if [ "$(git write-tree)" != "$reviewed_tree" ]; then
+  echo "The staged files changed during review. Run deploy.sh again to check the updated files."
+  exit 1
+fi
 MSG="${1:-Update $(date '+%Y-%m-%d %H:%M')}"
 git commit -m "$MSG"
 

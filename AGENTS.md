@@ -28,7 +28,9 @@ Deploying = pushing to `main`. GitHub Pages rebuilds automatically (~1 min). The
 
 Every deployment now includes a garden-journal checkpoint. Answer **yes** for real-world planting, moving, removal, gardening work, plant-identification or new plant/garden photo updates; those deployments must also change `journal-data.js` or deployment stops before committing. Answer **no** only for bug fixes, styling, data plumbing or site administration with no public garden-history change.
 
-Note for Cowork/Codex sessions: file edits can be made directly in the mounted repo, but `git push` must run on Brad's own machine (SSH key + network live there, not in the sandbox). So the workflow is: make the file changes, then hand Brad the `./deploy.sh "…"` line to run.
+Brad authorises Codex to run routine Oak Lodge deployments directly from this Mac without asking again. Use the repository deployment script, inspect the staged changes, answer the journal checkpoint according to the work, and verify GitHub Pages. For the one-off December privacy cleanup Brad separately authorised rewriting both public branches. Never push a pre-cleanup clone or backup into the cleaned repository.
+
+Keep camera originals outside the project in a private archive. Only bring clean public derivatives into the repository. The deployment script runs `check-photo-privacy.py` on staged files and blocks raw images and identifying metadata. Run `python3 check-photo-privacy.py --all` for the full tracked tree. Keep the comparison local unless Brad asks to publish it.
 
 ---
 
@@ -377,14 +379,14 @@ That's enough. No further explanation needed.
 
 Five houseplants were added using the supplied ground-floor stars: Rhipsalis (purple, hanging beside the sitting-room stairs), Dracaena Bicolour Touffe (green, at the stair opening), Crassula Hottentot (orange, landing shelf), Philodendron (red, kitchen window) and Zamioculcas (blue, landing by Bedroom 3). Species/cultivar relationships remain visibly qualified where labels are missing.
 
-Petite Star Hydrangea replaced Polar Passion in Front Bed 4. Polar Passion moved to Gaillardia’s former Back Bed 4 position; Wisley Vanilla Nemesia and Gaillardia moved into Back Bed 1. New Pineapple Crush Viola is in **Back Bed 4**, confirmed by Brad after correcting the initial front-bed wording. Bed 1 map pockets for the two moves are approximate. Public October photos are metadata-free WebP copies under `images/oct-2026/`; originals remain in `images/October Birthday Plants/`. October journal dates retain month precision.
+Petite Star Hydrangea replaced Polar Passion in Front Bed 4. Polar Passion moved to Gaillardia’s former Back Bed 4 position; Wisley Vanilla Nemesia and Gaillardia moved into Back Bed 1. New Pineapple Crush Viola is in **Back Bed 4**, confirmed by Brad after correcting the initial front-bed wording. Bed 1 map pockets for the two moves are approximate. Public October photos are metadata-free WebP copies under `images/oct-2026/`; originals are retained in Brad’s private local archive. October journal dates retain month precision.
 
 Nicola’s sitting-room gift planter is now one mixed-pot record containing the assumed Spider Plant ‘Vittatum’, Parlour Palm and Arrowhead Vine. The original lead plant ID `house-sitting-mixed-spider-plant` and zone `houseSittingMixedSpider` are retained for September journal links. One map marker, watering entry and six-photo collection cover the shared pot; component botanical identities and the vine’s safety warning remain in the full profile. The assembled inventory has 186 records across 43 groups.
 
 
 ## October 2026 Bed 1 berry planting
 
-Brad discarded both September Hanging Basket 3 rescues (Fuchsia and unidentified fern) and planted Pernettya Pink and Solanum Jupiter in their freed Back Bed 1 pocket. Stable IDs: `bed1-pernettya-pink`, `bed1-solanum-jupiter`. Names are supplied, without retained labels; Pink is not assumed to mean Pink Pearl. Jupiter needs frost-free conditions for winter retention. October journal events use month precision. Metadata-free public photos are in `images/oct-2026/`; originals are in `images/October Bed 1 Berry Plants/`. Retirement at the end of `plant-care-data.js` excludes the old rescues from active registries while preserving historical authored layers and September journal wording.
+Brad discarded both September Hanging Basket 3 rescues (Fuchsia and unidentified fern) and planted Pernettya Pink and Solanum Jupiter in their freed Back Bed 1 pocket. Stable IDs: `bed1-pernettya-pink`, `bed1-solanum-jupiter`. Names are supplied, without retained labels; Pink is not assumed to mean Pink Pearl. Jupiter needs frost-free conditions for winter retention. October journal events use month precision. Metadata-free public photos are in `images/oct-2026/`; originals are retained in Brad’s private local archive. Retirement at the end of `plant-care-data.js` excludes the old rescues from active registries while preserving historical authored layers and September journal wording.
 
 ## November 2026 update
 
@@ -392,4 +394,4 @@ Abelia 'Raspberry Profusion' and Echinacea Mooodz Glory swapped directly. Abelia
 
 One hanging houseplant was added at the supplied star beside the sitting-room stairs: `house-sitting-scindapsus`, zone `houseSittingScindapsus`. Scindapsus is Brad's supplied name. Glossy yellow-streaked leaves support **Epipremnum aureum (assumed)**, historically Scindapsus aureus; no label confirms the species or a named cultivar. The profile includes the relevant pet and handling caution.
 
-Five metadata-free public photographs are under `images/nov-2026/`. The original `images/November Update/` folder, including its annotated floor plan, is excluded from deployment. Outdoor photographs predate the November upload; journal wording explicitly records the November update without inventing a day for the swap. The assembled inventory now has 187 records across 44 groups.
+Five metadata-free public photographs are under `images/nov-2026/`. The original November intake, including its annotated floor plan, is kept in the private local archive. Outdoor photographs predate the November upload; journal wording explicitly records the November update without inventing a day for the swap. The assembled inventory now has 187 records across 44 groups.
